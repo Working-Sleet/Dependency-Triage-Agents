@@ -122,3 +122,12 @@ def test_cli_fail_on(monkeypatch, capsys):
     out = capsys.readouterr().out
     assert code == 1
     assert "| 🟠 high | lodash (npm)" in out
+
+
+def test_target_version_stays_on_current_release_line():
+    dep = Dependency("express", "npm", "4.17.1", "~4.17.1", "package.json")
+    f = Finding(dep, "5.1.0", [
+        Advisory("A", "open redirect", "MODERATE", fixed_versions=["4.19.2", "5.0.0-beta.3"]),
+        Advisory("B", "xss", "LOW", fixed_versions=["4.20.0", "5.0.0"]),
+    ])
+    assert triage.heuristic_decision(f).target_version == "4.20.0"

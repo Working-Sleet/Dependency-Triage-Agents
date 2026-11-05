@@ -10,6 +10,8 @@ from __future__ import annotations
 import json
 import re
 
+from packaging.version import InvalidVersion, Version
+
 from .models import Decision, Finding
 
 MODEL = "claude-opus-5-5"
@@ -75,10 +77,29 @@ def _major(v: str | None) -> int | None:
     return int(m.group(1)) if m else None
 
 
+def _version(s: str | None) -> Version | None:
+    try:
+        return Version(s) if s else None
+    except InvalidVersion:
+        return None
+
+
 def _min_fix(finding: Finding) -> str | None:
-    fixes = sorted({f for a in finding.advisories for f in a.fixed_versions},
-                   key=lambda s: [int(x) if x.isdigit() else 0 for x in re.split(r"[.\-+]", s)])
-    return fixes[-1] if fixes else None  # highest "first fixed" covers all advisories
+    """Smallest upgrade that fixes every advisory.
+
+    An advisory can list several fixed versions, one per release line (e.g.
+    express: 4.19.2 for 4.x and 5.0.0-beta.3 for 5.x). For each advisory take
+    the lowest fix above the current version, then take the highest of those.
+    """
+    current = _version(finding.dependency.version)
+    picks: list[tuple[Version, str]] = []
+    for adv in finding.advisories:
+        fixes = [(v, raw) for raw in adv.fixed_versions if (v := _version(raw))]
+        if current is not None:
+            fixes = [(v, raw) for v, raw in fixes if v > current]
+        if fixes:
+            picks.append(min(fixes))
+    return max(picks)[1] if picks else None
 
 
 def heuristic_decision(f: Finding) -> Decision:
