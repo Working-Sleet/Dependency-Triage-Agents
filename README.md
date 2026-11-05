@@ -48,7 +48,9 @@ imported, so they should drop to low risk.
 
 For each package with an advisory, the agent searches your JS/TS and Python
 source for imports of it (`require`, `import`, `from x import`), records the
-names those imports bind, and collects the lines that call them. Claude reads
+names those imports bind, and collects the lines that call them. In the same files it
+also flags calls to any function the advisory names (e.g. `res.redirect()`),
+which catches objects a framework hands you at runtime, like express's `res`. Claude reads
 those lines next to the advisory text, which usually names the affected
 function or option, and decides whether your code reaches it. Without Claude
 (`--no-llm`), a package that is never imported drops to low risk, and a call

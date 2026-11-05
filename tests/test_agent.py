@@ -197,3 +197,37 @@ def test_markdown_report_shows_evidence():
                         "reachable", ["src/server.js:9: _.template(req.query.template)"])
     md = report.to_markdown("s", [d], {"root": ".", "dependencies": 1, "manifests": 1, "triager": "x"})
     assert "✅ reachable" in md and "## Evidence" in md and "a\\|b" in md
+
+
+EXPRESS_ADVISORY = ("Versions of Express.js prior to 4.19.2 are vulnerable to an open redirect when "
+                    "user-provided URLs are passed to res.location() and res.redirect().")
+
+
+def test_advisory_function_names():
+    assert triage_names(EXPRESS_ADVISORY) == {"location", "redirect"}
+    assert "template" in triage_names("Command injection via `_.template` in lodash")
+    assert triage_names("the affected function() was used") == set()
+
+
+def triage_names(text):
+    return reachability.advisory_function_names(text)
+
+
+def test_advisory_call_catches_handler_objects():
+    dep = Dependency("express", "npm", "4.17.1", "~4.17.1", "package.json")
+    r = reachability.find_usage(SAMPLE, dep, EXPRESS_ADVISORY)
+    calls = [u for u in r.usages if u.kind == "advisory_call"]
+    assert [(u.file, u.code) for u in calls] == [("src/server.js", 'res.redirect(req.query.next || "/");')]
+
+    f = Finding(dep, "5.1.0", [Advisory("A", "open redirect", "MODERATE", fixed_versions=["4.19.2"],
+                                        details=EXPRESS_ADVISORY)])
+    f.usage = r.to_dict()
+    d = triage.heuristic_decision(f)
+    assert d.reachability == "likely_reachable" and "res.redirect(" in d.evidence[0]
+
+
+def test_advisory_call_needs_an_import(tmp_path):
+    (tmp_path / "x.js").write_text("res.redirect(url);\n")
+    r = reachability.find_usage(tmp_path, Dependency("express", "npm", "4.0.0", "", "package.json"),
+                                EXPRESS_ADVISORY)
+    assert not r.imported and r.usages == []

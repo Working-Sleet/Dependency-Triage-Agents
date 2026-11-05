@@ -36,8 +36,10 @@ advisories (from OSV.dev). For each one, decide:
   otherwise the latest version; null if no version is appropriate.
 - reachability, for dependencies with advisories (use not_applicable otherwise):
   does the repository's own code reach the vulnerable code path? Each such
-  dependency has a `usage` object: the import statements and the lines that use
-  the imported names, as file/line/code. Compare that code with the advisory
+  dependency has a `usage` object: the import statements, the lines that use
+  the imported names (kind "use"), and, in the same files, calls to functions
+  the advisory itself names (kind "advisory_call", e.g. `res.redirect(` on an
+  object express passes to a handler), as file/line/code. Compare that code with the advisory
   `details`, which often name the affected function, option or input.
   - reachable: the code calls the affected function/feature (cite the line).
   - likely_reachable: the package is used in a way the advisory plausibly
@@ -132,6 +134,9 @@ def _advisory_hits(f: Finding) -> list[dict]:
     text = " ".join(a.summary + " " + a.details for a in f.advisories).lower()
     hits = []
     for u in f.usage["usages"] if f.usage else []:
+        if u["kind"] == "advisory_call":
+            hits.append(u)
+            continue
         if u["kind"] != "use":
             continue
         called = re.findall(r"\.([A-Za-z_$][\w$]*)\s*\(", u["code"])
