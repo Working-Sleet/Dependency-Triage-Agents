@@ -5,6 +5,18 @@ import json
 from .models import Decision
 
 ICON = {"critical": "🔴", "high": "🟠", "medium": "🟡", "low": "🔵", "none": "⚪"}
+REACH_LABEL = {
+    "reachable": "✅ reachable",
+    "likely_reachable": "likely reachable",
+    "unlikely": "unlikely",
+    "not_used": "not used",
+    "unknown": "used, unclear",
+    "not_applicable": "-",
+}
+
+
+def _cell(text: str) -> str:
+    return text.replace("|", "\\|").replace("\n", " ")
 
 
 def to_markdown(summary: str, decisions: list[Decision], meta: dict) -> str:
@@ -14,12 +26,20 @@ def to_markdown(summary: str, decisions: list[Decision], meta: dict) -> str:
     if not decisions:
         lines.append("Nothing needs attention. 🎉")
         return "\n".join(lines) + "\n"
-    lines += ["| Risk | Package | Current | Action | Target | Why |", "|---|---|---|---|---|---|"]
+    lines += ["| Risk | Package | Current | Touches your code? | Action | Target | Why |",
+              "|---|---|---|---|---|---|---|"]
     for d in decisions:
-        why = d.rationale.replace("|", "\\|").replace("\n", " ")
         lines.append(f"| {ICON.get(d.risk, '')} {d.risk} | {d.package} ({d.ecosystem}) | {d.current_version or '?'} "
-                     f"| {d.action} | {d.target_version or '-'} | {why} |")
-    return "\n".join(lines) + "\n"
+                     f"| {REACH_LABEL.get(d.reachability, d.reachability)} | {d.action} "
+                     f"| {d.target_version or '-'} | {_cell(d.rationale)} |")
+    with_evidence = [d for d in decisions if d.evidence]
+    if with_evidence:
+        lines += ["", "## Evidence", ""]
+        for d in with_evidence:
+            lines.append(f"**{d.package}** ({REACH_LABEL.get(d.reachability, d.reachability)})")
+            lines += [f"- `{e}`" for e in d.evidence]
+            lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
 
 
 def to_json(summary: str, decisions: list[Decision], meta: dict) -> str:

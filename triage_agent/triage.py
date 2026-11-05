@@ -2,7 +2,8 @@
 
 Two triagers share one output shape:
 - `claude_triage`: one Claude call over all findings, constrained to a JSON schema.
-- `heuristic_triage`: offline rules (advisory severity + semver bump size). Used
+- `heuristic_triage`: offline rules (advisory severity, whether the package is
+  imported at all, semver bump size). Used
   with --no-llm, and as the fallback if the Claude call fails or is refused.
 """
 from __future__ import annotations
@@ -18,6 +19,7 @@ MODEL = "claude-opus-5-5"
 RISKS = ["critical", "high", "medium", "low", "none"]
 ACTIONS = ["upgrade_now", "upgrade_soon", "schedule", "monitor", "ignore"]
 RISK_ORDER = {r: i for i, r in enumerate(RISKS)}
+REACHABILITY = ["reachable", "likely_reachable", "unlikely", "not_used", "unknown", "not_applicable"]
 
 SYSTEM_PROMPT = """You triage dependency updates for a software repository.
 
@@ -32,11 +34,31 @@ advisories (from OSV.dev). For each one, decide:
   without a fix yet), or ignore.
 - target_version: the smallest version that fixes all listed advisories if any,
   otherwise the latest version; null if no version is appropriate.
-- rationale: one or two sentences a reviewer can act on. Mention breaking-change
-  risk for major-version bumps.
+- reachability, for dependencies with advisories (use not_applicable otherwise):
+  does the repository's own code reach the vulnerable code path? Each such
+  dependency has a `usage` object: the import statements and the lines that use
+  the imported names, as file/line/code. Compare that code with the advisory
+  `details`, which often name the affected function, option or input.
+  - reachable: the code calls the affected function/feature (cite the line).
+  - likely_reachable: the package is used in a way the advisory plausibly
+    covers, but the evidence doesn't show the exact call.
+  - unlikely: the package is used, but only features the advisory doesn't touch.
+  - not_used: no import anywhere (`usage.imported` is false).
+  - unknown: the advisory or the evidence is too vague to tell.
+  Text search misses dynamic imports, framework auto-loading and use by other
+  packages, so prefer likely_reachable or unknown over unlikely when unsure.
+- risk must reflect reachability: an unreachable vulnerability is a lower risk
+  than the same advisory on a reachable path. Drop not_used packages to low
+  and suggest removing them if nothing needs them.
+- evidence: up to 3 strings of the form "path:line: why this line matters".
+  Only cite lines that appear in `usage`. Empty list when there is nothing to cite.
+- rationale: one or two sentences a reviewer can act on. Say what the
+  vulnerable code path is and whether this repo hits it. Mention
+  breaking-change risk for major-version bumps.
 
-Return one decision per input dependency, plus a short overall summary.
-Base every claim on the data given; do not invent advisories or versions."""
+Return one decision per input dependency, plus a short overall summary that says
+how many of the vulnerable packages actually touch this code.
+Base every claim on the data given; do not invent advisories, versions or lines."""
 
 _NULLABLE_STR = {"anyOf": [{"type": "string"}, {"type": "null"}]}
 OUTPUT_SCHEMA = {
@@ -55,8 +77,11 @@ OUTPUT_SCHEMA = {
                     "action": {"type": "string", "enum": ACTIONS},
                     "target_version": _NULLABLE_STR,
                     "rationale": {"type": "string"},
+                    "reachability": {"type": "string", "enum": REACHABILITY},
+                    "evidence": {"type": "array", "items": {"type": "string"}},
                 },
-                "required": ["package", "ecosystem", "current_version", "risk", "action", "target_version", "rationale"],
+                "required": ["package", "ecosystem", "current_version", "risk", "action", "target_version",
+                             "rationale", "reachability", "evidence"],
                 "additionalProperties": False,
             },
         },
@@ -102,6 +127,19 @@ def _min_fix(finding: Finding) -> str | None:
     return max(picks)[1] if picks else None
 
 
+def _advisory_hits(f: Finding) -> list[dict]:
+    """Usage lines that call a method whose name appears in the advisory text."""
+    text = " ".join(a.summary + " " + a.details for a in f.advisories).lower()
+    hits = []
+    for u in f.usage["usages"] if f.usage else []:
+        if u["kind"] != "use":
+            continue
+        called = re.findall(r"\.([A-Za-z_$][\w$]*)\s*\(", u["code"])
+        if any(len(n) > 2 and re.search(rf"\b{re.escape(n.lower())}\b", text) for n in called):
+            hits.append(u)
+    return hits
+
+
 def heuristic_decision(f: Finding) -> Decision:
     d = f.dependency
     sev = {a.severity for a in f.advisories}
@@ -126,20 +164,39 @@ def heuristic_decision(f: Finding) -> Decision:
         why += f"fixed in {fix}." if fix else "no fixed version published yet."
         if d.dev:
             why += " Dev-only dependency, so exposure is lower."
-        return Decision(d.name, d.ecosystem, d.version, risk, action, fix or f.latest, why)
+        reach, evidence = "unknown", []
+        if f.usage is not None:
+            if not f.usage["imported"]:
+                reach, risk = "not_used", "low"
+                action = "schedule" if fix else "monitor"
+                why += " Not imported anywhere in this repo's source; remove it if nothing else needs it."
+            else:
+                hits = _advisory_hits(f)
+                ranked = hits + [u for u in f.usage["usages"] if u not in hits]
+                evidence = [f"{u['file']}:{u['line']}: {u['code']}" for u in ranked[:3]]
+                if hits:
+                    reach = "likely_reachable"
+                    why += " Your code calls a function the advisory names; see evidence."
+                else:
+                    why += f" Imported in {len(f.usage['files'])} file(s); check whether the affected feature is used."
+        return Decision(d.name, d.ecosystem, d.version, risk, action, fix or f.latest, why, reach, evidence)
     cur, new = _major(d.version), _major(f.latest)
     if cur is not None and new is not None and new > cur:
         return Decision(d.name, d.ecosystem, d.version, "low", "schedule", f.latest,
-                        f"Major update {d.version} -> {f.latest}; expect breaking changes, plan a migration.")
+                        f"Major update {d.version} -> {f.latest}; expect breaking changes, plan a migration.",
+                        "not_applicable")
     return Decision(d.name, d.ecosystem, d.version, "none", "monitor" if not f.outdated else "schedule", f.latest,
-                    f"Routine update {d.version} -> {f.latest}, no known advisories.")
+                    f"Routine update {d.version} -> {f.latest}, no known advisories.", "not_applicable")
 
 
 def heuristic_triage(findings: list[Finding]) -> tuple[str, list[Decision]]:
     decisions = sorted((heuristic_decision(f) for f in findings), key=lambda x: RISK_ORDER[x.risk])
-    n_vuln = sum(1 for f in findings if f.advisories)
-    return (f"{len(findings)} dependencies need attention, {n_vuln} with known advisories "
-            "(heuristic triage, no LLM).", decisions)
+    vuln = [f for f in findings if f.advisories]
+    used = sum(1 for f in vuln if f.usage is None or f.usage["imported"])
+    summary = f"{len(findings)} dependencies need attention, {len(vuln)} with known advisories"
+    if any(f.usage is not None for f in vuln):
+        summary += f", of which {used} {'is' if used == 1 else 'are'} imported by your code"
+    return summary + " (heuristic triage, no LLM).", decisions
 
 
 # ---------------------------------------------------------------- Claude

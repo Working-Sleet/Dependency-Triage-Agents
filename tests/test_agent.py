@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import httpx
 
-from triage_agent import cli, manifests, sources, triage
+from triage_agent import cli, manifests, reachability, report, sources, triage
 from triage_agent.models import Advisory, Dependency, Finding
 
 SAMPLE = Path(__file__).resolve().parent.parent / "examples" / "sample-repo"
@@ -12,6 +12,7 @@ SAMPLE = Path(__file__).resolve().parent.parent / "examples" / "sample-repo"
 OSV_LODASH = {
     "id": "GHSA-35jh-r3h4-6jhm",
     "summary": "Command Injection in lodash",
+    "details": "lodash versions prior to 4.17.21 are vulnerable to Command Injection via the template function.",
     "aliases": ["CVE-2021-23337"],
     "database_specific": {"severity": "HIGH"},
     "affected": [{"package": {"name": "lodash", "ecosystem": "npm"},
@@ -96,7 +97,12 @@ def test_claude_triage_request_and_parse():
          "action": "upgrade_now", "target_version": "4.17.21", "rationale": "CVE-2021-23337."}]}
     client = FakeClient(payload)
     f = Finding(Dependency("lodash", "npm", "4.17.15", "^4.17.15", "package.json"), "4.17.21")
+    f.usage = {"package": "lodash", "imported": True, "files": ["src/server.js"],
+               "usages": [{"file": "src/server.js", "line": 9, "code": "_.template(x)", "kind": "use"}],
+               "truncated": False}
     summary, decisions = triage.claude_triage([f], client=client)
+    assert "_.template(x)" in client.calls[0]["messages"][0]["content"]
+    assert decisions[1].reachability == "unknown"  # default when the model omits it
     assert summary == "One urgent fix." and decisions[0].package == "lodash"
     kw = client.calls[0]
     assert kw["model"] == "claude-opus-5-5"
@@ -131,3 +137,63 @@ def test_target_version_stays_on_current_release_line():
         Advisory("B", "xss", "LOW", fixed_versions=["4.20.0", "5.0.0"]),
     ])
     assert triage.heuristic_decision(f).target_version == "4.20.0"
+
+
+def test_find_usage_js_import_and_calls():
+    dep = Dependency("lodash", "npm", "4.17.15", "^4.17.15", "package.json")
+    r = reachability.find_usage(SAMPLE, dep)
+    assert r.imported and r.files == ["src/server.js"]
+    codes = [u.code for u in r.usages]
+    assert any("_.template(" in c for c in codes)
+    assert {u.kind for u in r.usages} == {"import", "use"}
+
+
+def test_find_usage_python_and_not_used():
+    req = reachability.find_usage(SAMPLE, Dependency("requests", "PyPI", "2.25.0", "", "requirements.txt"))
+    assert req.imported and any("requests.get(" in u.code for u in req.usages)
+    jinja = reachability.find_usage(SAMPLE, Dependency("Jinja2", "PyPI", "2.11.2", "", "requirements.txt"))
+    assert not jinja.imported and jinja.usages == []
+
+
+def test_js_import_forms(tmp_path):
+    (tmp_path / "a.ts").write_text(
+        'import { template as tpl, get } from "lodash";\n'
+        'import merge from "lodash/merge";\n'
+        'const x = tpl(input);\n'
+        'merge(a, b);\n'
+        'const lodashy = "lodash is great";\n'
+    )
+    r = reachability.find_usage(tmp_path, Dependency("lodash", "npm", "4.0.0", "", "package.json"))
+    lines = {(u.line, u.kind) for u in r.usages}
+    assert lines == {(1, "import"), (2, "import"), (3, "use"), (4, "use")}
+
+
+def test_python_import_name_mapping(tmp_path):
+    (tmp_path / "m.py").write_text("import yaml\nyaml.load(data)\n")
+    r = reachability.find_usage(tmp_path, Dependency("PyYAML", "PyPI", "5.3", "", "requirements.txt"))
+    assert r.imported and [u.kind for u in r.usages] == ["import", "use"]
+
+
+def test_heuristic_uses_reachability():
+    dep = Dependency("Jinja2", "PyPI", "2.11.2", "", "requirements.txt")
+    f = Finding(dep, "3.1.6", [Advisory("X", "xss", "HIGH", fixed_versions=["3.1.6"])])
+    f.usage = reachability.find_usage(SAMPLE, dep).to_dict()
+    d = triage.heuristic_decision(f)
+    assert (d.reachability, d.risk) == ("not_used", "low")
+
+    dep = Dependency("lodash", "npm", "4.17.15", "^4.17.15", "package.json")
+    f = Finding(dep, "4.17.21", [Advisory("Y", "cmd injection", "HIGH", fixed_versions=["4.17.21"])])
+    f.usage = reachability.find_usage(SAMPLE, dep).to_dict()
+    d = triage.heuristic_decision(f)
+    assert (d.risk, d.reachability) == ("high", "unknown") and d.evidence[0].startswith("src/server.js:3")
+
+    f.advisories[0].details = "Command injection via the template function."
+    d = triage.heuristic_decision(f)
+    assert d.reachability == "likely_reachable" and "_.template(" in d.evidence[0]
+
+
+def test_markdown_report_shows_evidence():
+    d = triage.Decision("lodash", "npm", "4.17.15", "high", "upgrade_now", "4.17.21", "a|b",
+                        "reachable", ["src/server.js:9: _.template(req.query.template)"])
+    md = report.to_markdown("s", [d], {"root": ".", "dependencies": 1, "manifests": 1, "triager": "x"})
+    assert "✅ reachable" in md and "## Evidence" in md and "a\\|b" in md

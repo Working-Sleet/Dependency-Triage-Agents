@@ -4,7 +4,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import manifests, report, sources, triage
+from . import manifests, reachability, report, sources, triage
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -12,6 +12,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("path", nargs="?", default=".", help="repository root to scan (default: .)")
     p.add_argument("--format", choices=["markdown", "json"], default="markdown")
     p.add_argument("-o", "--output", help="write the report to this file instead of stdout")
+    p.add_argument("--no-reachability", action="store_true",
+                   help="skip searching the repo's source for where vulnerable packages are used")
     p.add_argument("--no-llm", action="store_true", help="use offline heuristic triage instead of Claude")
     p.add_argument("--model", default=triage.MODEL)
     p.add_argument("--effort", default="medium", choices=["low", "medium", "high", "xhigh", "max"])
@@ -32,6 +34,10 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Found {len(deps)} dependencies in {len(found)} manifest(s); querying registries and OSV...",
           file=sys.stderr)
     findings = [f for f in sources.gather(deps) if f.needs_triage]
+    if not args.no_reachability:
+        for f in findings:
+            if f.advisories:
+                f.usage = reachability.find_usage(root, f.dependency).to_dict()
 
     triager = "heuristics"
     if not findings:
