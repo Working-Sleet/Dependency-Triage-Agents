@@ -37,7 +37,8 @@ def main(argv: list[str] | None = None) -> int:
     if not args.no_reachability:
         for f in findings:
             if f.advisories:
-                f.usage = reachability.find_usage(root, f.dependency).to_dict()
+                text = " ".join(a.summary + " " + a.details for a in f.advisories)
+                f.usage = reachability.find_usage(root, f.dependency, text).to_dict()
 
     triager = "heuristics"
     if not findings:

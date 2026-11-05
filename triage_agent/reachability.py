@@ -35,7 +35,7 @@ class Usage:
     file: str
     line: int
     code: str
-    kind: str  # "import" or "use"
+    kind: str  # "import", "use" (calls an imported name) or "advisory_call" (calls a function the advisory names)
 
 
 @dataclass
@@ -137,7 +137,22 @@ def _py_bindings(line: str, mod: str) -> list[str]:
     return []
 
 
-def find_usage(root: Path, dep: Dependency) -> Reachability:
+# Words that look like calls in advisory prose but aren't useful to match.
+_STOPWORDS = {"function", "functions", "method", "methods", "call", "calls", "versions", "version", "prior",
+              "affected", "using", "used", "when", "with", "from", "the", "and", "for", "via", "see"}
+
+
+def advisory_function_names(text: str) -> set[str]:
+    """Function names an advisory mentions as code, e.g. `res.redirect()` -> redirect."""
+    names = set(re.findall(r"([A-Za-z_$][\w$]*)\s*\(\s*\)", text))  # foo() / res.redirect()
+    names |= {t.split(".")[-1].rstrip("()") for t in re.findall(r"`([\w$.]+(?:\(\))?)`", text)}  # `x.foo`
+    return {n for n in names if len(n) > 3 and n.lower() not in _STOPWORDS}
+
+
+def find_usage(root: Path, dep: Dependency, advisory_text: str = "") -> Reachability:
+    """Imports of `dep`, calls on the names they bind, and, in those same files,
+    calls to any function the advisory text names. The last catches objects the
+    package hands you at runtime (e.g. express's `res` in a route handler)."""
     if dep.ecosystem == "npm":
         files, patterns = source_files(root, JS_EXT), _js_patterns(dep.name)
         bindings = _js_bindings
@@ -146,6 +161,9 @@ def find_usage(root: Path, dep: Dependency) -> Reachability:
         mods = python_import_names(dep.name)
         patterns = [p for mod in mods for p in _py_patterns(mod)]
         bindings = lambda line: [b for mod in mods for b in _py_bindings(line, mod)]  # noqa: E731
+
+    adv_names = advisory_function_names(advisory_text)
+    adv_call = re.compile(r"\.(" + "|".join(map(re.escape, sorted(adv_names))) + r")\s*\(") if adv_names else None
 
     result = Reachability(dep.name, imported=False)
     for path in files:
@@ -165,11 +183,15 @@ def find_usage(root: Path, dep: Dependency) -> Reachability:
             continue
         result.imported = True
         result.files.append(rel)
-        if names:
-            use = re.compile(r"(?<![\w$.])(" + "|".join(re.escape(n) for n in sorted(names)) + r")\s*[.(\[]")
-            for i, line in enumerate(lines, 1):
-                if i not in import_lines and use.search(line):
-                    result.usages.append(Usage(rel, i, line.strip()[:200], "use"))
+        use = (re.compile(r"(?<![\w$.])(" + "|".join(re.escape(n) for n in sorted(names)) + r")\s*[.(\[]")
+               if names else None)
+        for i, line in enumerate(lines, 1):
+            if i in import_lines:
+                continue
+            if use and use.search(line):
+                result.usages.append(Usage(rel, i, line.strip()[:200], "use"))
+            elif adv_call and adv_call.search(line):
+                result.usages.append(Usage(rel, i, line.strip()[:200], "advisory_call"))
     if len(result.usages) > MAX_EVIDENCE:
         result.usages = result.usages[:MAX_EVIDENCE]
         result.truncated = True
