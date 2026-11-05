@@ -21,6 +21,7 @@ class Advisory:
     aliases: list[str] = field(default_factory=list)
     fixed_versions: list[str] = field(default_factory=list)
     url: str | None = None
+    details: str = ""  # advisory text, trimmed; often names the vulnerable function
 
 
 @dataclass
@@ -28,6 +29,7 @@ class Finding:
     dependency: Dependency
     latest: str | None = None
     advisories: list[Advisory] = field(default_factory=list)
+    usage: dict | None = None  # reachability.Reachability.to_dict(), for vulnerable deps
 
     @property
     def outdated(self) -> bool:
@@ -52,6 +54,9 @@ class Decision:
     action: str  # upgrade_now | upgrade_soon | schedule | monitor | ignore
     target_version: str | None
     rationale: str
+    # reachable | likely_reachable | unlikely | not_used | unknown
+    reachability: str = "unknown"
+    evidence: list[str] = field(default_factory=list)  # "path:line: why it matters"
 
     def to_dict(self) -> dict:
         return asdict(self)

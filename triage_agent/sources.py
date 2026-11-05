@@ -50,6 +50,7 @@ def _parse_advisory(v: dict, dep: Dependency) -> Advisory:
         aliases=v.get("aliases", []),
         fixed_versions=sorted(set(fixed)),
         url=url,
+        details=(v.get("details") or "")[:1500],
     )
 
 
