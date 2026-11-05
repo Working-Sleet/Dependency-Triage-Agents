@@ -1,0 +1,61 @@
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+from . import manifests, report, sources, triage
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="dep-triage", description=__doc__ or "Triage a repo's dependency updates.")
+    p.add_argument("path", nargs="?", default=".", help="repository root to scan (default: .)")
+    p.add_argument("--format", choices=["markdown", "json"], default="markdown")
+    p.add_argument("-o", "--output", help="write the report to this file instead of stdout")
+    p.add_argument("--no-llm", action="store_true", help="use offline heuristic triage instead of Claude")
+    p.add_argument("--model", default=triage.MODEL)
+    p.add_argument("--effort", default="medium", choices=["low", "medium", "high", "xhigh", "max"])
+    p.add_argument("--fail-on", choices=triage.RISKS[:-1],
+                   help="exit 1 if any decision is at or above this risk (for CI)")
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    root = Path(args.path).resolve()
+    if not root.is_dir():
+        print(f"error: {root} is not a directory", file=sys.stderr)
+        return 2
+
+    found = manifests.find_manifests(root)
+    deps = manifests.scan(root)
+    print(f"Found {len(deps)} dependencies in {len(found)} manifest(s); querying registries and OSV...",
+          file=sys.stderr)
+    findings = [f for f in sources.gather(deps) if f.needs_triage]
+
+    triager = "heuristics"
+    if not findings:
+        summary, decisions = "All dependencies are current with no known advisories.", []
+    elif args.no_llm:
+        summary, decisions = triage.heuristic_triage(findings)
+    else:
+        try:
+            summary, decisions = triage.claude_triage(findings, model=args.model, effort=args.effort)
+            triager = args.model
+        except Exception as e:  # credentials missing, API error, refusal: degrade, don't die
+            print(f"warning: Claude triage failed ({e}); falling back to heuristics", file=sys.stderr)
+            summary, decisions = triage.heuristic_triage(findings)
+
+    meta = {"root": str(root), "manifests": len(found), "dependencies": len(deps), "triager": triager}
+    render = report.to_json if args.format == "json" else report.to_markdown
+    out = render(summary, decisions, meta)
+    if args.output:
+        Path(args.output).write_text(out, encoding="utf-8")
+    else:
+        sys.stdout.write(out)
+
+    if args.fail_on:
+        limit = triage.RISK_ORDER[args.fail_on]
+        if any(triage.RISK_ORDER[d.risk] <= limit for d in decisions):
+            return 1
+    return 0
