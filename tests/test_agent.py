@@ -304,3 +304,22 @@ def test_failed_advisory_lookup_is_not_reported_as_clean():
     for decisions in ([routine], []):
         md = report.to_markdown("s", decisions, meta)
         assert "vulnerabilities were not checked" in md and "🎉" not in md
+
+
+def test_cli_sends_only_vulnerable_packages_to_claude(monkeypatch, capsys):
+    from triage_agent.models import Decision
+    real_gather = sources.gather
+    monkeypatch.setattr(sources, "gather",
+                        lambda deps: real_gather(deps, httpx.Client(transport=fake_transport())))
+    sent = []
+
+    def fake_claude(findings, model, effort):
+        sent.extend(f.dependency.name for f in findings)
+        return "ok", [Decision(f.dependency.name, f.dependency.ecosystem, f.dependency.version, "high",
+                               "upgrade_now", None, "x", "reachable") for f in findings]
+
+    monkeypatch.setattr(triage, "claude_triage", fake_claude)
+    cli.main([str(SAMPLE)])
+    out = capsys.readouterr().out
+    assert sent == ["lodash"]  # the only package with an advisory in the fake data
+    assert "express 4.17.1 -> 5.1.0" in out  # plain updates are still reported, by the rules

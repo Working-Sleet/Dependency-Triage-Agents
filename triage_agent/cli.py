@@ -51,12 +51,23 @@ def main(argv: list[str] | None = None) -> int:
     elif args.no_llm:
         summary, decisions = triage.heuristic_triage(findings)
     else:
-        try:
-            summary, decisions = triage.claude_triage(findings, model=args.model, effort=args.effort)
-            triager = args.model
-        except Exception as e:  # credentials missing, API error, refusal: degrade, don't die
-            print(f"warning: Claude triage failed ({e}); falling back to heuristics", file=sys.stderr)
+        # Only packages with advisories need Claude's judgment. Plain version bumps are
+        # ranked by rules, which keeps the request (and the bill) small on big repos.
+        vulnerable = [f for f in findings if f.advisories]
+        plain = [triage.heuristic_decision(f) for f in findings if not f.advisories]
+        if not vulnerable:
             summary, decisions = triage.heuristic_triage(findings)
+            summary = summary.replace("(heuristic triage, no LLM)", "(no advisories, so Claude wasn't needed)")
+        else:
+            print(f"Asking {args.model} about {len(vulnerable)} vulnerable package(s); this can take a minute or two...",
+                  file=sys.stderr)
+            try:
+                summary, decisions = triage.claude_triage(vulnerable, model=args.model, effort=args.effort)
+                decisions += sorted(plain, key=lambda d: triage.RISK_ORDER[d.risk])
+                triager = args.model
+            except Exception as e:  # credentials missing, API error, refusal: degrade, don't die
+                print(f"warning: Claude triage failed ({e}); falling back to heuristics", file=sys.stderr)
+                summary, decisions = triage.heuristic_triage(findings)
 
     meta = {"root": str(root), "manifests": len(found), "dependencies": len(deps), "triager": triager,
             "advisories_checked": bool(deps) and sources.advisory_error is None}

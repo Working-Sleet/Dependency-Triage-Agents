@@ -1,7 +1,8 @@
 """Turn findings into risk-ranked decisions.
 
 Two triagers share one output shape:
-- `claude_triage`: one Claude call over all findings, constrained to a JSON schema.
+- `claude_triage`: one Claude call over the findings with advisories, constrained to a JSON schema
+  (the CLI ranks plain version bumps with the rules, so big repos stay cheap).
 - `heuristic_triage`: offline rules (advisory severity, whether the package is
   imported at all, semver bump size). Used
   with --no-llm, and as the fallback if the Claude call fails or is refused.
