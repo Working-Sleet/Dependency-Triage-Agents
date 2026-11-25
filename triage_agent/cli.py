@@ -41,6 +41,7 @@ def main(argv: list[str] | None = None) -> int:
                 f.usage = reachability.find_usage(root, f.dependency, text).to_dict()
 
     triager = "heuristics"
+    llm_error = None
     if not deps:
         print("warning: no package.json or requirements*.txt found; nothing was checked", file=sys.stderr)
         summary, decisions = (
@@ -67,10 +68,11 @@ def main(argv: list[str] | None = None) -> int:
                 triager = args.model
             except Exception as e:  # credentials missing, API error, refusal: degrade, don't die
                 print(f"warning: Claude triage failed ({e}); falling back to heuristics", file=sys.stderr)
+                llm_error = str(e)[:300]
                 summary, decisions = triage.heuristic_triage(findings)
 
     meta = {"root": str(root), "manifests": len(found), "dependencies": len(deps), "triager": triager,
-            "advisories_checked": bool(deps) and sources.advisory_error is None}
+            "advisories_checked": bool(deps) and sources.advisory_error is None, "llm_error": llm_error}
     render = report.to_json if args.format == "json" else report.to_markdown
     out = render(summary, decisions, meta)
     if args.output:

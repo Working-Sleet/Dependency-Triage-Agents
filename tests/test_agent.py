@@ -323,3 +323,18 @@ def test_cli_sends_only_vulnerable_packages_to_claude(monkeypatch, capsys):
     out = capsys.readouterr().out
     assert sent == ["lodash"]  # the only package with an advisory in the fake data
     assert "express 4.17.1 -> 5.1.0" in out  # plain updates are still reported, by the rules
+
+
+def test_claude_failure_is_shown_in_the_report(monkeypatch, tmp_path):
+    real_gather = sources.gather
+    monkeypatch.setattr(sources, "gather",
+                        lambda deps: real_gather(deps, httpx.Client(transport=fake_transport())))
+
+    def boom(findings, model, effort):
+        raise triage.TriageError("Claude's response was cut off (max_tokens)")
+
+    monkeypatch.setattr(triage, "claude_triage", boom)
+    out = tmp_path / "r.md"
+    cli.main([str(SAMPLE), "-o", str(out)])
+    text = out.read_text(encoding="utf-8")
+    assert "Claude triage failed" in text and "max_tokens" in text

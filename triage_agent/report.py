@@ -23,6 +23,8 @@ def to_markdown(summary: str, decisions: list[Decision], meta: dict) -> str:
     lines = ["# Dependency triage report", "",
              f"Scanned `{meta['root']}`: {meta['dependencies']} dependencies in {meta['manifests']} manifest(s). "
              f"Triage by {meta['triager']}.", "", summary, ""]
+    if meta.get("llm_error"):
+        lines += [f"> ⚠️ Claude triage failed, so this report uses the free rules instead: {_cell(meta['llm_error'])}", ""]
     if meta["dependencies"] and not meta.get("advisories_checked", True):
         lines += ["> ⚠️ The vulnerability lookup (OSV.dev) failed, so **vulnerabilities were not checked**. "
                   "Only version updates are listed. Check your connection and run it again.", ""]
