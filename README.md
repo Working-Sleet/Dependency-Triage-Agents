@@ -11,7 +11,7 @@ Claude rank each one by risk with a recommended action and file:line evidence.
 manifests (package.json, requirements*.txt)
    -> latest versions (npm registry, PyPI)  +  advisories (OSV.dev)
    -> reachability: imports and call sites of each vulnerable package in your source
-   -> triage (Claude Opus 5.5, JSON-schema output; heuristic fallback)
+   -> triage (Claude Opus 5.5 by default, JSON-schema output; heuristic fallback)
    -> Markdown or JSON report
 ```
 
@@ -67,7 +67,10 @@ auto-loading, and use through other packages. That's why the prompt prefers
 - **Advisories come from OSV.dev**, which aggregates GitHub Security Advisories
   (the data behind Dependabot alerts) plus PyPA and others, with no auth. Pulling a
   repo's actual Dependabot alerts via the GitHub API is a natural next step.
-- **One Claude call per run**, model `claude-opus-5-5`, effort `medium`,
+- **One Claude call per run**, covering only the packages with advisories. Default model
+  `claude-opus-5-5`; pick another with `--model sonnet` (about half the cost) or
+  `--model haiku` (cheapest, fine for test runs, no server-side fallback). Set
+  `DEP_TRIAGE_MODEL=haiku` to make that the default on your machine. Effort `medium`,
   structured output via `output_config.format`, and `fallbacks: "default"` so a
   safety-classifier decline is retried server-side on another model. If the call
   fails for any reason (no credentials, API error, refusal), the CLI falls back to

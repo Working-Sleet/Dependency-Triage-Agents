@@ -109,6 +109,11 @@ def test_claude_triage_request_and_parse():
     assert kw["fallbacks"] == "default"
     assert kw["output_config"]["format"]["type"] == "json_schema"
 
+    triage.claude_triage([f], client=client, model="haiku")
+    assert client.calls[1]["model"] == "claude-haiku-5-5" and "fallbacks" not in client.calls[1]
+    triage.claude_triage([f], client=client, model="opus")
+    assert client.calls[2]["model"] == "claude-opus-5-5" and client.calls[2]["fallbacks"] == "default"
+
 
 def test_claude_refusal_raises():
     client = FakeClient({}, stop_reason="refusal")
@@ -338,3 +343,10 @@ def test_claude_failure_is_shown_in_the_report(monkeypatch, tmp_path):
     cli.main([str(SAMPLE), "-o", str(out)])
     text = out.read_text(encoding="utf-8")
     assert "Claude triage failed" in text and "max_tokens" in text
+
+
+def test_model_env_var_sets_the_default(monkeypatch):
+    monkeypatch.setenv("DEP_TRIAGE_MODEL", "haiku")
+    assert cli.build_parser().parse_args([]).model == "haiku"
+    monkeypatch.delenv("DEP_TRIAGE_MODEL")
+    assert cli.build_parser().parse_args([]).model == "claude-opus-5-5"
