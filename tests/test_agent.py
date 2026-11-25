@@ -231,3 +231,13 @@ def test_advisory_call_needs_an_import(tmp_path):
     r = reachability.find_usage(tmp_path, Dependency("express", "npm", "4.0.0", "", "package.json"),
                                 EXPRESS_ADVISORY)
     assert not r.imported and r.usages == []
+
+
+def test_no_manifests_says_nothing_was_checked(tmp_path, capsys):
+    (tmp_path / "project.godot").write_text("[application]\n")
+    out = tmp_path / "report.md"
+    assert cli.main([str(tmp_path), "--no-llm", "-o", str(out)]) == 0
+    text = out.read_text(encoding="utf-8")
+    assert "nothing was checked" in text
+    assert "All dependencies are current" not in text and "Nothing needs attention" not in text
+    assert "no package.json or requirements" in capsys.readouterr().err

@@ -24,7 +24,8 @@ def to_markdown(summary: str, decisions: list[Decision], meta: dict) -> str:
              f"Scanned `{meta['root']}`: {meta['dependencies']} dependencies in {meta['manifests']} manifest(s). "
              f"Triage by {meta['triager']}.", "", summary, ""]
     if not decisions:
-        lines.append("Nothing needs attention. 🎉")
+        if meta["dependencies"]:
+            lines.append("Nothing needs attention. 🎉")
         return "\n".join(lines) + "\n"
     lines += ["| Risk | Package | Current | Touches your code? | Action | Target | Why |",
               "|---|---|---|---|---|---|---|"]
