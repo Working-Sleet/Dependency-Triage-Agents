@@ -105,9 +105,14 @@ def test_claude_triage_request_and_parse():
     assert decisions[1].reachability == "unknown"  # default when the model omits it
     assert summary == "One urgent fix." and decisions[0].package == "lodash"
     kw = client.calls[0]
-    assert kw["model"] == "claude-opus-5-5"
+    assert kw["model"] == "claude-sonnet-5-5"
     assert kw["fallbacks"] == "default"
     assert kw["output_config"]["format"]["type"] == "json_schema"
+
+    triage.claude_triage([f], client=client, model="haiku")
+    assert client.calls[1]["model"] == "claude-haiku-5-5" and "fallbacks" not in client.calls[1]
+    triage.claude_triage([f], client=client, model="opus")
+    assert client.calls[2]["model"] == "claude-opus-5-5" and client.calls[2]["fallbacks"] == "default"
 
 
 def test_claude_refusal_raises():

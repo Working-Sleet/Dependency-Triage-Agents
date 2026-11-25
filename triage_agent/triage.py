@@ -17,7 +17,12 @@ from packaging.version import InvalidVersion, Version
 from . import reachability
 from .models import Decision, Finding
 
-MODEL = "claude-opus-5-5"
+# Sonnet 5.5 is half Opus 5.5's price and handles this structured judgment well.
+# `--model opus` buys more depth on hard calls; `--model haiku` is ~20x cheaper still.
+MODEL = "claude-sonnet-5-5"
+MODEL_ALIASES = {"sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5", "haiku": "claude-haiku-5-5"}
+# Haiku has no server-side refusal fallback; sending `fallbacks` to it would be rejected.
+_NO_SERVER_FALLBACK = {"claude-haiku-5-5"}
 RISKS = ["critical", "high", "medium", "low", "none"]
 ACTIONS = ["upgrade_now", "upgrade_soon", "schedule", "monitor", "ignore"]
 RISK_ORDER = {r: i for i, r in enumerate(RISKS)}
@@ -224,12 +229,14 @@ def claude_triage(findings: list[Finding], client=None, model: str = MODEL,
     import anthropic
 
     client = client or anthropic.Anthropic()
+    model = MODEL_ALIASES.get(model, model)
     payload = [f.to_dict() for f in findings]
+    fallback = {} if model in _NO_SERVER_FALLBACK else {
+        "betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
     response = client.beta.messages.create(
         model=model,
         max_tokens=16000,
-        betas=["server-side-fallback-2026-07-01"],
-        fallbacks="default",
+        **fallback,
         system=SYSTEM_PROMPT,
         output_config={"effort": effort, "format": {"type": "json_schema", "schema": OUTPUT_SCHEMA}},
         messages=[{"role": "user", "content": "Findings:\n" + json.dumps(payload, indent=1)}],
