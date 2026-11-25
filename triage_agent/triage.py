@@ -13,6 +13,7 @@ import re
 
 from packaging.version import InvalidVersion, Version
 
+from . import reachability
 from .models import Decision, Finding
 
 MODEL = "claude-opus-5-5"
@@ -130,18 +131,22 @@ def _min_fix(finding: Finding) -> str | None:
 
 
 def _advisory_hits(f: Finding) -> list[dict]:
-    """Usage lines that call a method whose name appears in the advisory text."""
-    text = " ".join(a.summary + " " + a.details for a in f.advisories).lower()
+    """App-code usage lines that call a function the advisory names as code (`foo()` or `x.foo`).
+
+    Plain prose words don't count ("object", "string" appear in most advisories), and
+    neither do test files, which never put the vulnerable path in front of users."""
+    text = " ".join(a.summary + " " + a.details for a in f.advisories)
+    named = {n.lower() for n in reachability.advisory_function_names(text)}
     hits = []
     for u in f.usage["usages"] if f.usage else []:
+        if reachability.is_test_file(u["file"]):
+            continue
         if u["kind"] == "advisory_call":
             hits.append(u)
-            continue
-        if u["kind"] != "use":
-            continue
-        called = re.findall(r"\.([A-Za-z_$][\w$]*)\s*\(", u["code"])
-        if any(len(n) > 2 and re.search(rf"\b{re.escape(n.lower())}\b", text) for n in called):
-            hits.append(u)
+        elif u["kind"] == "use":
+            called = re.findall(r"\.([A-Za-z_$][\w$]*)\s*\(", u["code"])
+            if any(n.lower() in named for n in called):
+                hits.append(u)
     return hits
 
 
@@ -166,7 +171,7 @@ def heuristic_decision(f: Finding) -> Decision:
             action = "monitor"
         ids = ", ".join(a.id for a in f.advisories)
         why = f"{len(f.advisories)} advisor{'y' if len(f.advisories) == 1 else 'ies'} ({ids}); "
-        why += f"fixed in {fix}." if fix else "no fixed version published yet."
+        why += f"fixed in {fix}." if fix else "no fixed version published yet, so consider replacing it."
         if d.dev:
             why += " Dev-only dependency, so exposure is lower."
         reach, evidence = "unknown", []
@@ -175,9 +180,16 @@ def heuristic_decision(f: Finding) -> Decision:
                 reach, risk = "not_used", "low"
                 action = "schedule" if fix else "monitor"
                 why += " Not imported anywhere in this repo's source; remove it if nothing else needs it."
+            elif all(reachability.is_test_file(p) for p in f.usage["files"]):
+                reach, risk = "unlikely", "low"
+                action = "schedule" if fix else "monitor"
+                evidence = [f"{u['file']}:{u['line']}: {u['code']}" for u in f.usage["usages"][:3]]
+                why += " Only imported by test code, so production users can't reach it."
             else:
                 hits = _advisory_hits(f)
-                ranked = hits + [u for u in f.usage["usages"] if u not in hits]
+                rest = sorted((u for u in f.usage["usages"] if u not in hits),
+                              key=lambda u: (reachability.is_test_file(u["file"]), u["kind"] == "import"))
+                ranked = hits + rest
                 evidence = [f"{u['file']}:{u['line']}: {u['code']}" for u in ranked[:3]]
                 if hits:
                     reach = "likely_reachable"

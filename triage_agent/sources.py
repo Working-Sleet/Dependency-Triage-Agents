@@ -81,7 +81,13 @@ def advisories_for(client: httpx.Client, deps: list[Dependency]) -> dict[int, li
     return out
 
 
+# Set by gather() when the OSV lookup fails, so the report can say vulnerabilities weren't checked.
+advisory_error: str | None = None
+
+
 def gather(deps: list[Dependency], client: httpx.Client | None = None) -> list[Finding]:
+    global advisory_error
+    advisory_error = None
     own = client is None
     client = client or httpx.Client(timeout=20, follow_redirects=True)
     try:
@@ -93,6 +99,7 @@ def gather(deps: list[Dependency], client: httpx.Client | None = None) -> list[F
             import sys
             print(f"warning: OSV advisory lookup failed ({e}); continuing without advisories", file=sys.stderr)
             advs = {}
+            advisory_error = str(e)
         return [Finding(d, latest[i], advs.get(i, [])) for i, d in enumerate(deps)]
     finally:
         if own:
