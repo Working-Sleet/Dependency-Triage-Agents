@@ -54,7 +54,9 @@ which catches objects a framework hands you at runtime, like express's `res`. Cl
 those lines next to the advisory text, which usually names the affected
 function or option, and decides whether your code reaches it. Without Claude
 (`--no-llm`), a package that is never imported drops to low risk, and a call
-to a method the advisory names is marked `likely_reachable`.
+to a method the advisory names is marked `likely_reachable`. Test files (`*.spec.ts`,
+`test_*.py`, `tests/`, `cypress/` and similar) never count as reaching a vulnerability, and a package
+imported only by tests drops to low risk.
 
 It is a text search, not a call graph: it misses dynamic imports, framework
 auto-loading, and use through other packages. That's why the prompt prefers

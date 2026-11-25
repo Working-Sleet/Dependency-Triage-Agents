@@ -58,7 +58,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"warning: Claude triage failed ({e}); falling back to heuristics", file=sys.stderr)
             summary, decisions = triage.heuristic_triage(findings)
 
-    meta = {"root": str(root), "manifests": len(found), "dependencies": len(deps), "triager": triager}
+    meta = {"root": str(root), "manifests": len(found), "dependencies": len(deps), "triager": triager,
+            "advisories_checked": bool(deps) and sources.advisory_error is None}
     render = report.to_json if args.format == "json" else report.to_markdown
     out = render(summary, decisions, meta)
     if args.output:
