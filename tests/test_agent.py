@@ -185,7 +185,7 @@ def test_heuristic_uses_reachability():
     f = Finding(dep, "4.17.21", [Advisory("Y", "cmd injection", "HIGH", fixed_versions=["4.17.21"])])
     f.usage = reachability.find_usage(SAMPLE, dep).to_dict()
     d = triage.heuristic_decision(f)
-    assert (d.risk, d.reachability) == ("high", "unknown") and d.evidence[0].startswith("src/server.js:3")
+    assert (d.risk, d.reachability) == ("high", "unknown") and d.evidence[0].startswith("src/server.js:9")
 
     f.advisories[0].details = "Command injection via the template function."
     d = triage.heuristic_decision(f)
@@ -241,3 +241,66 @@ def test_no_manifests_says_nothing_was_checked(tmp_path, capsys):
     assert "nothing was checked" in text
     assert "All dependencies are current" not in text and "Nothing needs attention" not in text
     assert "no package.json or requirements" in capsys.readouterr().err
+
+
+def _write(root, rel, text):
+    p = root / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text)
+
+
+def test_prose_words_in_advisory_are_not_function_matches(tmp_path):
+    # zod's advisory prose mentions "string" and "object"; z.string() isn't evidence of reaching it.
+    _write(tmp_path, "lib/schema.ts", "import { z } from 'zod'\nconst S = z.object({ a: z.string() })\n")
+    dep = Dependency("zod", "npm", "4.4.3", "^4.4.3", "package.json")
+    text = "A crafted string can cause excessive backtracking when parsing an object schema with `z.email()`."
+    f = Finding(dep, "4.6.6", [Advisory("Z", text, "HIGH", fixed_versions=["4.6.6"])])
+    f.usage = reachability.find_usage(tmp_path, dep, text).to_dict()
+    d = triage.heuristic_decision(f)
+    assert d.reachability == "unknown"
+
+
+def test_test_only_imports_are_unlikely(tmp_path):
+    _write(tmp_path, "src/app.component.spec.ts",
+           "import { TestBed } from '@angular/core/testing'\nTestBed.createComponent(App)\n")
+    dep = Dependency("@angular/core", "npm", "22.0.1", "^22.0.1", "package.json")
+    text = "Unsafe `createComponent()` handling."
+    f = Finding(dep, "22.1.0", [Advisory("A", text, "HIGH", fixed_versions=["22.1.0"])])
+    f.usage = reachability.find_usage(tmp_path, dep, text).to_dict()
+    d = triage.heuristic_decision(f)
+    assert (d.risk, d.reachability) == ("low", "unlikely")
+
+
+def test_advisory_calls_in_tests_dont_count_but_app_code_does(tmp_path):
+    _write(tmp_path, "test/server.test.js", "const express = require('express')\nres.redirect(x)\n")
+    _write(tmp_path, "server.js", "const express = require('express')\nconst app = express()\n")
+    dep = Dependency("express", "npm", "4.17.1", "^4.17.1", "package.json")
+    f = Finding(dep, "4.20.0", [Advisory("A", "open redirect", "MODERATE", fixed_versions=["4.20.0"],
+                                         details="passed to res.redirect().")])
+    f.usage = reachability.find_usage(tmp_path, dep, "passed to res.redirect().").to_dict()
+    assert triage.heuristic_decision(f).reachability == "unknown"
+    _write(tmp_path, "routes.js", "const express = require('express')\nres.redirect(req.query.next)\n")
+    f.usage = reachability.find_usage(tmp_path, dep, "passed to res.redirect().").to_dict()
+    d = triage.heuristic_decision(f)
+    assert d.reachability == "likely_reachable" and d.evidence[0].startswith("routes.js:2")
+
+
+def test_report_dedupes_and_collapses_plain_updates():
+    from triage_agent.models import Decision
+    vuln = Decision("lodash", "npm", "4.17.15", "high", "upgrade_now", "4.18.0", "adv", "unknown", [])
+    major = Decision("eslint", "npm", "9.33.0", "low", "schedule", "10.15.0", "Major", "not_applicable")
+    routine = Decision("cors", "npm", "2.8.5", "none", "schedule", "2.8.6", "Routine", "not_applicable")
+    meta = {"root": "r", "manifests": 2, "dependencies": 4, "triager": "heuristics"}
+    md = report.to_markdown("s", [vuln, major, major, routine], meta)
+    assert md.count("| 🟠 high | lodash") == 1
+    assert "eslint (npm)" not in md and md.count("eslint 9.33.0 -> 10.15.0") == 1
+    assert "## Other updates (2, no known advisories)" in md and "cors 2.8.5 -> 2.8.6" in md
+
+
+def test_failed_advisory_lookup_is_not_reported_as_clean():
+    from triage_agent.models import Decision
+    routine = Decision("cors", "npm", "2.8.5", "none", "schedule", "2.8.6", "Routine", "not_applicable")
+    meta = {"root": "r", "manifests": 1, "dependencies": 1, "triager": "heuristics", "advisories_checked": False}
+    for decisions in ([routine], []):
+        md = report.to_markdown("s", decisions, meta)
+        assert "vulnerabilities were not checked" in md and "🎉" not in md

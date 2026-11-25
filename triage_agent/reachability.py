@@ -139,14 +139,32 @@ def _py_bindings(line: str, mod: str) -> list[str]:
 
 # Words that look like calls in advisory prose but aren't useful to match.
 _STOPWORDS = {"function", "functions", "method", "methods", "call", "calls", "versions", "version", "prior",
-              "affected", "using", "used", "when", "with", "from", "the", "and", "for", "via", "see"}
+              "affected", "using", "used", "when", "with", "from", "the", "and", "for", "via", "see",
+              "this", "that", "these", "those", "vulnerable", "following", "same", "internal", "helper", "each",
+              "other", "public", "exported", "callback", "which", "into", "some", "custom"}
+# Built-in JS names so common that matching them says nothing (`z.string()`, `x.then()`). Real targets
+# like `load`, `parse` or `send` stay matchable: they are often exactly the vulnerable function.
+GENERIC_NAMES = {"array", "object", "string", "number", "boolean", "then", "catch", "finally", "push", "join",
+                 "split", "filter", "reduce", "keys", "values", "entries", "length", "tostring", "apply", "bind",
+                 "slice", "concat", "includes", "trim", "optional", "default"}
+
+_TEST_DIRS = {"test", "tests", "__tests__", "spec", "specs", "e2e", "cypress", "testing", "__mocks__", "fixtures"}
+_TEST_FILE = re.compile(r"(\.(spec|test|cy|e2e)\.[cm]?[jt]sx?$)|(^test_.*\.py$)|(_test\.py$)|(^conftest\.py$)")
+
+
+def is_test_file(rel: str) -> bool:
+    """True for test code, which can't put a vulnerable path in front of users."""
+    parts = rel.split("/")
+    return any(p.lower() in _TEST_DIRS for p in parts[:-1]) or bool(_TEST_FILE.search(parts[-1]))
 
 
 def advisory_function_names(text: str) -> set[str]:
     """Function names an advisory mentions as code, e.g. `res.redirect()` -> redirect."""
     names = set(re.findall(r"([A-Za-z_$][\w$]*)\s*\(\s*\)", text))  # foo() / res.redirect()
     names |= {t.split(".")[-1].rstrip("()") for t in re.findall(r"`([\w$.]+(?:\(\))?)`", text)}  # `x.foo`
-    return {n for n in names if len(n) > 3 and n.lower() not in _STOPWORDS}
+    names |= set(re.findall(r"\b([A-Za-z_$][\w$]*)\s+(?:function|method)s?\b", text))  # "the template function"
+    names |= set(re.findall(r"\b(?:function|method)s?\s+([A-Za-z_$][\w$]*)", text))  # "method sanitize"
+    return {n for n in names if len(n) > 3 and n.lower() not in _STOPWORDS and n.lower() not in GENERIC_NAMES}
 
 
 def find_usage(root: Path, dep: Dependency, advisory_text: str = "") -> Reachability:
@@ -193,6 +211,9 @@ def find_usage(root: Path, dep: Dependency, advisory_text: str = "") -> Reachabi
             elif adv_call and adv_call.search(line):
                 result.usages.append(Usage(rel, i, line.strip()[:200], "advisory_call"))
     if len(result.usages) > MAX_EVIDENCE:
+        # Keep the lines that say the most: advisory-named calls, then calls, from app code before test code.
+        rank = {"advisory_call": 0, "use": 1, "import": 2}
+        result.usages.sort(key=lambda u: (is_test_file(u.file), rank[u.kind]))
         result.usages = result.usages[:MAX_EVIDENCE]
         result.truncated = True
     return result
