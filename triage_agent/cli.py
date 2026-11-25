@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -15,9 +16,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--no-reachability", action="store_true",
                    help="skip searching the repo's source for where vulnerable packages are used")
     p.add_argument("--no-llm", action="store_true", help="use offline heuristic triage instead of Claude")
-    p.add_argument("--model", default=triage.MODEL,
-                   help="sonnet (default, balanced), opus (deepest, ~2x the cost), haiku (cheapest, "
-                        "~1/20 of sonnet), or a full model id")
+    p.add_argument("--model", default=os.environ.get("DEP_TRIAGE_MODEL") or triage.MODEL,
+                   help="opus (default, best verdicts), sonnet (about half the cost), haiku (cheapest, "
+                        "good for test runs), or a full model id. Env var DEP_TRIAGE_MODEL sets the default.")
     p.add_argument("--effort", default="medium", choices=["low", "medium", "high", "xhigh", "max"])
     p.add_argument("--fail-on", choices=triage.RISKS[:-1],
                    help="exit 1 if any decision is at or above this risk (for CI)")

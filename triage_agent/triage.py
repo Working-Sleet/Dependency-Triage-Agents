@@ -17,9 +17,9 @@ from packaging.version import InvalidVersion, Version
 from . import reachability
 from .models import Decision, Finding
 
-# Sonnet 5.5 is half Opus 5.5's price and handles this structured judgment well.
-# `--model opus` buys more depth on hard calls; `--model haiku` is ~20x cheaper still.
-MODEL = "claude-sonnet-5-5"
+# Opus 5.5 gives the best reachability verdicts and is the default. For cheap test runs,
+# set DEP_TRIAGE_MODEL=haiku (about 1/40 of Opus per token) or pass --model haiku.
+MODEL = "claude-opus-5-5"
 MODEL_ALIASES = {"sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5", "haiku": "claude-haiku-5-5"}
 # Haiku has no server-side refusal fallback; sending `fallbacks` to it would be rejected.
 _NO_SERVER_FALLBACK = {"claude-haiku-5-5"}
