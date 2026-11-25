@@ -41,7 +41,12 @@ def main(argv: list[str] | None = None) -> int:
                 f.usage = reachability.find_usage(root, f.dependency, text).to_dict()
 
     triager = "heuristics"
-    if not findings:
+    if not deps:
+        print("warning: no package.json or requirements*.txt found; nothing was checked", file=sys.stderr)
+        summary, decisions = (
+            "No supported dependency manifests found, so nothing was checked. "
+            "This tool reads package.json (npm) and requirements*.txt (PyPI).", [])
+    elif not findings:
         summary, decisions = "All dependencies are current with no known advisories.", []
     elif args.no_llm:
         summary, decisions = triage.heuristic_triage(findings)
