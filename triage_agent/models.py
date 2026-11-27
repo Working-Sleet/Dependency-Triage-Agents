@@ -34,6 +34,7 @@ class Finding:
     latest: str | None = None
     advisories: list[Advisory] = field(default_factory=list)
     usage: dict | None = None  # reachability.Reachability.to_dict(), for vulnerable deps
+    requires: list[str] = field(default_factory=list)  # what the package's latest release depends on
 
     @property
     def outdated(self) -> bool:

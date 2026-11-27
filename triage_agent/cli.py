@@ -61,6 +61,9 @@ def main(argv: list[str] | None = None) -> int:
                 text = " ".join(a.summary + " " + a.details for a in f.advisories)
                 f.usage = reachability.find_usage(root, f.dependency, text).to_dict()
 
+    if not args.no_reachability:
+        reachability.mark_required_by(root, findings)
+
     rows = rank.rank(findings)  # deterministic; everything below only annotates it
 
     notes_by, notes_error = None, None

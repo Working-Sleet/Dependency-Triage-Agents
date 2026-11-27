@@ -5,8 +5,10 @@ score = severity x usage weight x dev factor
 - severity: the highest CVSS v3 base score among the package's OSV advisories. When an
   advisory has no v3 vector, its severity label stands in (CRITICAL 9.5, HIGH 8.0,
   MODERATE 5.5, LOW 2.0; no label at all: 5.0).
-- usage weight: imported 1.0 > unknown 0.6 > imported only by tests 0.4 > not imported 0.2.
-- dev factor: 0.5 for devDependencies and requirements-dev style files, else 1.0.
+- usage weight: imported 1.0 > unknown 0.6 (also an import whose names are never used)
+  > imported only by tests 0.4 > not imported 0.2.
+- dev factor: 0.5 for devDependencies, requirements-dev style files, and packages only named
+  by dev tooling (CI workflows, pre-commit, test scripts); else 1.0.
 
 Ties are broken by whether the code calls a function the advisory names, then by
 severity, then by name, so the order is stable from run to run.
@@ -20,7 +22,7 @@ from packaging.version import InvalidVersion, Version
 from . import cvss, reachability
 from .models import Finding, Ranked
 
-USAGE_WEIGHT = {"imported": 1.0, "unknown": 0.6, "test_only": 0.4, "not_imported": 0.2}
+USAGE_WEIGHT = {"imported": 1.0, "imported_unused": 0.6, "unknown": 0.6, "test_only": 0.4, "not_imported": 0.2}
 DEV_FACTOR = 0.5
 RISKS = ["critical", "high", "medium", "low"]
 RISK_ORDER = {r: i for i, r in enumerate(RISKS)}
@@ -75,6 +77,8 @@ def usage_key(usage: dict | None) -> str:
         return "unknown"
     if usage["status"] == "imported" and usage.get("reason") == "only in tests":
         return "test_only"
+    if usage["status"] == "imported" and usage.get("unused"):
+        return "imported_unused"
     return usage["status"]
 
 
@@ -105,9 +109,10 @@ def _merge(findings: list[Finding]) -> list[list[Finding]]:
 def rank(findings: list[Finding]) -> list[Ranked]:
     rows = []
     for group in _merge([f for f in findings if f.advisories]):
-        f = group[0]
+        # each manifest's usage is scanned in its own folder; the row shows the strongest one
+        f = max(group, key=lambda g: (USAGE_WEIGHT[usage_key(g.usage)], not g.dependency.dev))
         d = f.dependency
-        dev = all(g.dependency.dev for g in group)
+        dev = all(g.dependency.dev or (g.usage or {}).get("dev_tool", False) for g in group)
         sev, sev_source = severity(f)
         ukey = usage_key(f.usage)
         score = round(sev * USAGE_WEIGHT[ukey] * (DEV_FACTOR if dev else 1.0), 2)
@@ -117,7 +122,7 @@ def rank(findings: list[Finding]) -> list[Ranked]:
             rank=0, package=d.name, ecosystem=d.ecosystem, version=d.version, version_source=d.version_source,
             manifests=sorted({g.dependency.manifest for g in group}), dev=dev,
             severity=sev, severity_source=sev_source,
-            usage="imported" if ukey == "test_only" else ukey, usage_detail=detail,
+            usage="imported" if ukey in ("test_only", "imported_unused") else ukey, usage_detail=detail,
             score=score, risk=risk_for(score), fixed_version=min_fix(f),
             advisories=[{"id": a.id, "summary": a.summary, "severity": a.severity, "cvss": a.cvss,
                          "aliases": a.aliases, "fixed_versions": a.fixed_versions, "url": a.url}

@@ -170,3 +170,8 @@ def test_model_env_var_sets_the_default(monkeypatch):
     assert cli.build_parser().parse_args([]).model == "haiku"
     monkeypatch.delenv("DEP_TRIAGE_MODEL")
     assert cli.build_parser().parse_args([]).model == "claude-opus-5-5"
+
+
+def test_registry_requires_skips_optional_extras():
+    assert sources._py_requires(["urllib3 (<3,>=1.21.1)", "idna<4,>=2.5", "PySocks!=1.5.7; extra == 'socks'",
+                                 "colorama; sys_platform == 'win32'"]) == ["urllib3", "idna", "colorama"]

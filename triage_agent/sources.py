@@ -14,6 +14,7 @@ import sys
 from urllib.parse import quote
 
 import httpx
+from packaging.requirements import InvalidRequirement, Requirement
 
 from . import cvss
 from .cache import NO_CACHE, Cache
@@ -26,11 +27,26 @@ PYPI_JSON = "https://pypi.org/pypi/{name}/json"
 BATCH_SIZE = 1000  # OSV's limit per querybatch request
 
 
-def latest_version(client: httpx.Client, dep: Dependency, cache: Cache = NO_CACHE) -> str | None:
+def _py_requires(requires_dist: list[str] | None) -> list[str]:
+    """Names a PyPI package needs at runtime (skipping optional `extra == ...` ones)."""
+    out = []
+    for raw in requires_dist or []:
+        try:
+            req = Requirement(raw)
+        except InvalidRequirement:
+            continue
+        if req.marker is not None and "extra" in str(req.marker):
+            continue
+        out.append(req.name)
+    return out
+
+
+def registry_info(client: httpx.Client, dep: Dependency, cache: Cache = NO_CACHE) -> dict:
+    """{"version": latest version or None, "requires": names the latest version depends on}."""
     key = f"{dep.ecosystem}:{dep.name}"
-    hit = cache.get("latest", key)
+    hit = cache.get("registry", key)
     if hit is not None:
-        return hit or None
+        return hit
     try:
         if dep.ecosystem == "npm":
             r = client.get(NPM_LATEST.format(name=quote(dep.name, safe="@")))
@@ -38,11 +54,18 @@ def latest_version(client: httpx.Client, dep: Dependency, cache: Cache = NO_CACH
             r = client.get(PYPI_JSON.format(name=dep.name))
         r.raise_for_status()
         data = r.json()
-        version = data.get("version") if dep.ecosystem == "npm" else data["info"]["version"]
-    except (httpx.HTTPError, KeyError, ValueError):
-        return None
-    cache.set("latest", key, version or "")
-    return version
+        if dep.ecosystem == "npm":
+            info = {"version": data.get("version"), "requires": sorted(data.get("dependencies") or {})}
+        else:
+            info = {"version": data["info"]["version"], "requires": _py_requires(data["info"].get("requires_dist"))}
+    except (httpx.HTTPError, KeyError, ValueError, TypeError, AttributeError):
+        return {"version": None, "requires": []}
+    cache.set("registry", key, info)
+    return info
+
+
+def latest_version(client: httpx.Client, dep: Dependency, cache: Cache = NO_CACHE) -> str | None:
+    return registry_info(client, dep, cache)["version"]
 
 
 def _cvss_vector(v: dict, dep: Dependency) -> str | None:
@@ -138,16 +161,17 @@ def gather(deps: list[Dependency], client: httpx.Client | None = None, cache: Ca
     try:
         if latest:
             with cf.ThreadPoolExecutor(max_workers=8) as pool:
-                newest = list(pool.map(lambda d: latest_version(client, d, cache), deps))
+                info = list(pool.map(lambda d: registry_info(client, d, cache), deps))
         else:
-            newest = [None] * len(deps)
+            info = [{"version": None, "requires": []}] * len(deps)
         try:
             advs = advisories_for(client, deps, cache)
         except httpx.HTTPError as e:
             print(f"warning: OSV advisory lookup failed ({e}); continuing without advisories", file=sys.stderr)
             advs = {}
             advisory_error = str(e)
-        return [Finding(d, newest[i], advs.get(i, [])) for i, d in enumerate(deps)]
+        return [Finding(d, info[i]["version"], advs.get(i, []), requires=info[i]["requires"])
+                for i, d in enumerate(deps)]
     finally:
         if own:
             client.close()

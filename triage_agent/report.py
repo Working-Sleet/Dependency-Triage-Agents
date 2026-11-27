@@ -56,7 +56,13 @@ def _table(headers: list[str], rows: list[list[str]], max_width: int = 46) -> li
     return [fmt.format(*headers), fmt.format(*("-" * w for w in widths))] + [fmt.format(*r) for r in rows]
 
 
-def to_text(rows: list[Ranked], meta: dict, other_updates: list[dict]) -> str:
+def _ids(r: Ranked, limit: int = 4) -> str:
+    ids = [a["id"] for a in r.advisories]
+    more = f" and {len(ids) - limit} more" if len(ids) > limit else ""
+    return ", ".join(ids[:limit]) + more
+
+
+def to_text(rows: list[Ranked], meta: dict, other_updates: list[dict], details: int = 10) -> str:
     lines = _header(meta) + [""]
     if not rows:
         if meta["dependencies"] and meta.get("advisories_checked", True):
@@ -72,12 +78,12 @@ def to_text(rows: list[Ranked], meta: dict, other_updates: list[dict]) -> str:
                       "Score = severity x usage (imported 1.0, unknown 0.6, tests only 0.4, not imported 0.2)"
                       " x 0.5 for dev dependencies.",
                   "Calls it? = your app code calls a function the advisory names."]
-        detailed = [r for r in rows if r.evidence or r.fix_note]
+        detailed = [r for r in rows[:details] if r.evidence or r.fix_note]
         if detailed:
-            lines += ["", "Details"]
+            lines += ["", f"Details for the top {min(details, len(rows))} (all findings are in the JSON output)"]
             for r in detailed:
-                lines.append(f"{r.rank}. {r.package} {r.version or '?'} ({r.ecosystem}): "
-                             + ", ".join(a["id"] for a in r.advisories))
+                where = f" in {', '.join(r.manifests)}" if len(r.manifests) == 1 and "/" in r.manifests[0] else ""
+                lines.append(f"{r.rank}. {r.package} {r.version or '?'} ({r.ecosystem}){where}: {_ids(r)}")
                 lines += [f"   {e}" for e in r.evidence]
                 if r.fix_note:
                     lines.append(f"   Fix: {r.fix_note}")

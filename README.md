@@ -66,12 +66,21 @@ If that call fails, you get the same report without notes.
   don't parse (e.g. Python 2) fall back to a line search.
 - **JS/TS**: `require("x")`, `import ... from "x"`, `import "x"` and `import("x")`,
   including subpaths like `lodash/merge`, then the lines that use what was imported.
+- **Scope**: each manifest covers its own folder and below, minus subfolders that have their
+  own manifest (e.g. `frontend/package.json`, or one `requirements.txt` per sub-app).
 - **Usage status**:
-  - `imported`: with file:line examples. Tests (`tests/`, `*.spec.ts`, `test_*.py`...) don't count as app code.
-  - `unknown`: no import, but the package is named in `package.json` scripts, a Procfile,
-    Dockerfile, CI workflow, tox/pytest or `[tool.*]` config (CLI tools and plugins), or it's
-    an `@types/` package, or the repo has no source files in that language.
+  - `imported`: with file:line examples. Tests (`tests/`, `*.spec.ts`, `test_*.py`...) don't count
+    as app code (weight 0.4), and an import whose names are never used weighs like unknown (0.6).
+  - `unknown`: no import, but the package is
+    - named in a string in source code (Django `INSTALLED_APPS`, `grunt.loadNpmTasks("...")`),
+    - required by a package your code imports (urllib3 via requests), using the registry's
+      dependency list for the latest release, up to 3 levels,
+    - named in `package.json` scripts, a Procfile, Dockerfile, CI workflow, pre-commit, tox/pytest
+      or `[tool.*]` config (CLI tools and plugins). Dev tooling ones rank like dev deps,
+    - an `@types/` package, or the folder has no source files in that language.
   - `not_imported`: none of the above. Often it can simply be removed.
+
+See [RESULTS.md](RESULTS.md) for runs on pygoat, NodeGoat and DefectDojo, and the false positives they turned up.
 
 It's a static scan, not a call graph: it doesn't follow calls across files or into other packages.
 

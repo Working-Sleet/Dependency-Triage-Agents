@@ -21,6 +21,9 @@ def test_usage_outranks_raw_severity():
         finding("tests-only", "imported", cvss=9.8, reason="only in tests"),  # 3.92
     ])
     assert [r.package for r in rows] == ["used-medium", "maybe-high", "tests-only", "unused-critical"]
+    f = finding("never-used", "imported", cvss=9.8, reason="imported in 1 file but never used")
+    f.usage["unused"] = True
+    assert rank.rank([f])[0].score == 5.88
     assert [r.rank for r in rows] == [1, 2, 3, 4]
     assert rows[0].score == 6.1 and rows[0].risk == "medium"
     assert rows[2].usage == "imported" and rows[2].usage_detail == "only in tests"
