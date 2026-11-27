@@ -1,13 +1,23 @@
 """Find where a vulnerable package is used in the repository's own source code.
 
-This is static and text-based: it finds import statements for the package and
-the lines that use the names those imports bind (e.g. `_ = require("lodash")`
-then `_.template(...)`). It does not follow transitive dependencies or dynamic
-imports. Claude reads the evidence alongside the advisory text to judge
-whether the vulnerable code path is reachable.
+Python files are parsed with the `ast` module: imports (including
+`importlib.import_module("x")`), the names they bind, and the lines that use those
+names. Files that don't parse (e.g. Python 2) fall back to a line-based search.
+JS/TS files use a line-based search for `require()`, `import ... from` and `import()`.
+
+Each package gets a usage status:
+- imported: some source file imports it (file:line examples in `usages`).
+- unknown: no import found, but the repo may still use it another way: it is
+  named in package.json scripts or tool config (CLI tools, plugins), it is an
+  `@types/` package, or the repo has no source files in that language.
+- not_imported: none of the above.
+
+It does not follow calls across files or into other packages.
 """
 from __future__ import annotations
 
+import ast
+import json
 import re
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -27,6 +37,11 @@ PY_IMPORT_NAMES = {
     "protobuf": ["google.protobuf"], "python-dotenv": ["dotenv"], "pycryptodome": ["Crypto"],
     "msgpack-python": ["msgpack"], "django-rest-framework": ["rest_framework"],
     "djangorestframework": ["rest_framework"], "attrs": ["attr", "attrs"],
+    "psycopg2-binary": ["psycopg2"], "mysqlclient": ["MySQLdb"], "pyopenssl": ["OpenSSL"],
+    "pycrypto": ["Crypto"], "pysocks": ["socks"], "python-magic": ["magic"], "dnspython": ["dns"],
+    "websocket-client": ["websocket"], "python-jose": ["jose"], "ruamel.yaml": ["ruamel.yaml"],
+    "python-multipart": ["multipart", "python_multipart"], "setuptools": ["setuptools", "pkg_resources"],
+    "google-cloud-storage": ["google.cloud.storage"], "pymupdf": ["fitz"], "faiss-cpu": ["faiss"],
 }
 
 
@@ -45,6 +60,8 @@ class Reachability:
     files: list[str] = field(default_factory=list)
     usages: list[Usage] = field(default_factory=list)
     truncated: bool = False
+    status: str = "not_imported"  # imported | unknown | not_imported
+    reason: str = ""  # why, in a few words: "3 files", "only in tests", "named in package.json scripts"
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -167,51 +184,227 @@ def advisory_function_names(text: str) -> set[str]:
     return {n for n in names if len(n) > 3 and n.lower() not in _STOPWORDS and n.lower() not in GENERIC_NAMES}
 
 
+# ---------------------------------------------------------------- Python (ast)
+
+@dataclass
+class _PyFile:
+    ok: bool
+    imports: list[tuple[str, int, str | None, str | None]] = field(default_factory=list)  # module, line, bound, sub
+    names: dict[str, set[int]] = field(default_factory=dict)  # Name loads
+    attr_calls: dict[str, set[int]] = field(default_factory=dict)  # x.attr(...) -> attr
+    name_calls: dict[str, set[int]] = field(default_factory=dict)  # attr(...)
+
+
+_PY_CACHE: dict[tuple[str, int], _PyFile] = {}
+
+
+def _parse_py(path: Path, text: str) -> _PyFile:
+    try:
+        key = (str(path), path.stat().st_mtime_ns)
+    except OSError:
+        key = (str(path), 0)
+    if key in _PY_CACHE:
+        return _PY_CACHE[key]
+    try:
+        tree = ast.parse(text, filename=str(path))
+    except (SyntaxError, ValueError):
+        info = _PyFile(ok=False)
+    else:
+        info = _PyFile(ok=True)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for a in node.names:
+                    info.imports.append((a.name, node.lineno, a.asname or a.name.split(".")[0], None))
+            elif isinstance(node, ast.ImportFrom):
+                if node.level or not node.module:
+                    continue  # relative import: the repo's own code
+                for a in node.names:
+                    bound = None if a.name == "*" else (a.asname or a.name)
+                    info.imports.append((node.module, node.lineno, bound, None if a.name == "*" else a.name))
+            elif isinstance(node, ast.Call):
+                f = node.func
+                if isinstance(f, ast.Attribute):
+                    info.attr_calls.setdefault(f.attr, set()).add(node.lineno)
+                    fname = f.attr
+                elif isinstance(f, ast.Name):
+                    info.name_calls.setdefault(f.id, set()).add(node.lineno)
+                    fname = f.id
+                else:
+                    fname = None
+                if (fname in ("import_module", "__import__") and node.args
+                        and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str)):
+                    info.imports.append((node.args[0].value, node.lineno, None, None))
+            elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
+                info.names.setdefault(node.id, set()).add(node.lineno)
+    _PY_CACHE[key] = info
+    return info
+
+
+def _module_matches(module: str, sub: str | None, wanted: str) -> bool:
+    module, wanted = module.lower(), wanted.lower()
+    candidates = [module] + ([f"{module}.{sub.lower()}"] if sub else [])
+    return any(c == wanted or c.startswith(wanted + ".") for c in candidates)
+
+
+def _python_file_usage(info: _PyFile, lines: list[str], rel: str, mods: list[str],
+                       adv_names: set[str]) -> list[Usage]:
+    hits = [(line, bound) for module, line, bound, sub in info.imports
+            if any(_module_matches(module, sub, m) for m in mods)]
+    if not hits:
+        return []
+    import_lines = {line for line, _ in hits}
+    bound = {b for _, b in hits if b}
+    out = [Usage(rel, line, lines[line - 1].strip()[:200], "import") for line in sorted(import_lines)]
+    adv_lines: set[int] = set()
+    for n in adv_names:
+        adv_lines |= info.attr_calls.get(n, set())
+        if n in bound:
+            adv_lines |= info.name_calls.get(n, set())
+    use_lines: set[int] = set()
+    for b in bound:
+        use_lines |= info.names.get(b, set())
+    for line in sorted((adv_lines | use_lines) - import_lines):
+        kind = "advisory_call" if line in adv_lines else "use"
+        out.append(Usage(rel, line, lines[line - 1].strip()[:200], kind))
+    return out
+
+
+# ---------------------------------------------------------------- line-based (JS/TS, unparseable Python)
+
+def _line_usage(lines: list[str], rel: str, patterns, bindings, adv_call) -> list[Usage]:
+    names: set[str] = set()
+    import_lines: set[int] = set()
+    out: list[Usage] = []
+    for i, line in enumerate(lines, 1):
+        if any(p.search(line) for p in patterns):
+            import_lines.add(i)
+            names.update(bindings(line))
+            out.append(Usage(rel, i, line.strip()[:200], "import"))
+    if not import_lines:
+        return []
+    use = (re.compile(r"(?<![\w$.])(" + "|".join(re.escape(n) for n in sorted(names)) + r")\s*[.(\[]")
+           if names else None)
+    for i, line in enumerate(lines, 1):
+        if i in import_lines:
+            continue
+        if adv_call and adv_call.search(line):
+            out.append(Usage(rel, i, line.strip()[:200], "advisory_call"))
+        elif use and use.search(line):
+            out.append(Usage(rel, i, line.strip()[:200], "use"))
+    return out
+
+
+# ---------------------------------------------------------------- "unknown": used without an import
+
+_TOOLING_NAMES = {"makefile", "procfile", "tox.ini", "noxfile.py", "angular.json", ".pre-commit-config.yaml",
+                  "setup.cfg", "pytest.ini", ".babelrc", ".babelrc.json", "babel.config.json", ".mocharc.json",
+                  ".mocharc.yml", "jest.config.json", ".stylelintrc", ".stylelintrc.json", ".prettierrc",
+                  ".prettierrc.json", "nodemon.json", "lerna.json", "nx.json", ".nycrc", ".nycrc.json"}
+_TOOLING_CACHE: dict[str, list[tuple[str, str]]] = {}
+
+
+def _is_tooling_file(rel: str) -> bool:
+    name = rel.rsplit("/", 1)[-1].lower()
+    return (name in _TOOLING_NAMES or name.startswith(("dockerfile", ".eslintrc", "tsconfig"))
+            or (rel.startswith(".github/workflows/") and name.endswith((".yml", ".yaml"))))
+
+
+def tooling_text(root: Path) -> list[tuple[str, str]]:
+    """(file, text) for places that name packages without importing them: package.json
+    scripts, pyproject [tool.*] tables, CI workflows, Dockerfiles and tool config."""
+    key = str(root)
+    if key in _TOOLING_CACHE:
+        return _TOOLING_CACHE[key]
+    out: list[tuple[str, str]] = []
+    for p in root.rglob("*"):
+        rel_parts = p.relative_to(root).parts
+        if any(part in SKIP_DIRS for part in rel_parts[:-1]) or not p.is_file():
+            continue
+        rel = p.relative_to(root).as_posix()
+        try:
+            if p.name == "package.json":
+                data = json.loads(p.read_text(encoding="utf-8"))
+                scripts = data.get("scripts") if isinstance(data, dict) else None
+                if isinstance(scripts, dict):
+                    out.append((f"{rel} scripts", " ".join(map(str, scripts.values()))))
+            elif p.name == "pyproject.toml":
+                text = p.read_text(encoding="utf-8", errors="replace")
+                # only [tool.*] tables: [project] lists every dependency, which proves nothing
+                tool = re.findall(r"^\[tool\..*?(?=^\[(?!tool\.)|\Z)", text, re.M | re.S)
+                if tool:
+                    out.append((rel, "\n".join(tool)))
+            elif _is_tooling_file(rel) and p.stat().st_size < MAX_FILE_BYTES:
+                out.append((rel, p.read_text(encoding="utf-8", errors="replace")))
+        except (OSError, ValueError):
+            continue
+    _TOOLING_CACHE[key] = out
+    return out
+
+
+def tooling_mention(root: Path, dep: Dependency) -> str | None:
+    names = {dep.name}
+    if dep.ecosystem == "PyPI":
+        names |= set(python_import_names(dep.name))
+    for rel, text in tooling_text(root):
+        for n in names:
+            if re.search(rf"(?<![\w@/.-]){re.escape(n)}(?![\w-])", text, re.I):
+                return rel
+    return None
+
+
+# ---------------------------------------------------------------- entry point
+
 def find_usage(root: Path, dep: Dependency, advisory_text: str = "") -> Reachability:
-    """Imports of `dep`, calls on the names they bind, and, in those same files,
-    calls to any function the advisory text names. The last catches objects the
-    package hands you at runtime (e.g. express's `res` in a route handler)."""
+    """Imports of `dep`, uses of the names they bind, and, in those same files, calls to any
+    function the advisory text names. The last catches objects the package hands you at
+    runtime (e.g. express's `res` in a route handler)."""
+    adv_names = advisory_function_names(advisory_text)
+    adv_call = re.compile(r"\.(" + "|".join(map(re.escape, sorted(adv_names))) + r")\s*\(") if adv_names else None
     if dep.ecosystem == "npm":
-        files, patterns = source_files(root, JS_EXT), _js_patterns(dep.name)
-        bindings = _js_bindings
+        files, patterns, bindings, mods = source_files(root, JS_EXT), _js_patterns(dep.name), _js_bindings, []
     else:
         files = source_files(root, PY_EXT)
         mods = python_import_names(dep.name)
         patterns = [p for mod in mods for p in _py_patterns(mod)]
         bindings = lambda line: [b for mod in mods for b in _py_bindings(line, mod)]  # noqa: E731
 
-    adv_names = advisory_function_names(advisory_text)
-    adv_call = re.compile(r"\.(" + "|".join(map(re.escape, sorted(adv_names))) + r")\s*\(") if adv_names else None
-
     result = Reachability(dep.name, imported=False)
     for path in files:
         try:
-            lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+            text = path.read_text(encoding="utf-8", errors="replace")
         except OSError:
             continue
+        lines = text.splitlines()
         rel = path.relative_to(root).as_posix()
-        names: set[str] = set()
-        import_lines: set[int] = set()
-        for i, line in enumerate(lines, 1):
-            if any(p.search(line) for p in patterns):
-                import_lines.add(i)
-                names.update(bindings(line))
-                result.usages.append(Usage(rel, i, line.strip()[:200], "import"))
-        if not import_lines:
-            continue
-        result.imported = True
-        result.files.append(rel)
-        use = (re.compile(r"(?<![\w$.])(" + "|".join(re.escape(n) for n in sorted(names)) + r")\s*[.(\[]")
-               if names else None)
-        for i, line in enumerate(lines, 1):
-            if i in import_lines:
-                continue
-            if use and use.search(line):
-                result.usages.append(Usage(rel, i, line.strip()[:200], "use"))
-            elif adv_call and adv_call.search(line):
-                result.usages.append(Usage(rel, i, line.strip()[:200], "advisory_call"))
+        info = _parse_py(path, text) if dep.ecosystem == "PyPI" else None
+        if info is not None and info.ok:
+            usages = _python_file_usage(info, lines, rel, mods, adv_names)
+        else:
+            usages = _line_usage(lines, rel, patterns, bindings, adv_call)
+        if usages:
+            result.imported = True
+            result.files.append(rel)
+            result.usages += usages
+
+    if result.imported:
+        result.status = "imported"
+        if all(is_test_file(f) for f in result.files):
+            result.reason = "only in tests"
+        else:
+            app = [f for f in result.files if not is_test_file(f)]
+            result.reason = f"{len(app)} file{'s' if len(app) != 1 else ''}"
+    elif not files:
+        result.status = "unknown"
+        result.reason = f"no {'JS/TS' if dep.ecosystem == 'npm' else 'Python'} source files to check"
+    elif dep.ecosystem == "npm" and dep.name.startswith("@types/"):
+        result.status, result.reason = "unknown", "type definitions, used by the compiler"
+    elif where := tooling_mention(root, dep):
+        result.status, result.reason = "unknown", f"not imported, but named in {where}"
+    else:
+        result.status, result.reason = "not_imported", "no import found"
+
     if len(result.usages) > MAX_EVIDENCE:
-        # Keep the lines that say the most: advisory-named calls, then calls, from app code before test code.
+        # Keep the lines that say the most: advisory-named calls, then uses, from app code before test code.
         rank = {"advisory_call": 0, "use": 1, "import": 2}
         result.usages.sort(key=lambda u: (is_test_file(u.file), rank[u.kind]))
         result.usages = result.usages[:MAX_EVIDENCE]
