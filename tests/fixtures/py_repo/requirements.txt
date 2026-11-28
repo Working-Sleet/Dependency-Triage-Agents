@@ -1,0 +1,10 @@
+requests==2.25.0
+PyYAML>=5.3,<6
+beautifulsoup4~=4.9.0
+Jinja2==2.11.2  # never imported
+gunicorn==20.0.0
+urllib3[secure]==1.26.4 ; python_version >= "3"
+certifi==2020.12.5 --hash=sha256:abc123
+flask
+-r requirements-dev.txt
+git+https://github.com/example/private.git
