@@ -1,5 +1,48 @@
 # Results on 3 public repos
 
+## Headline numbers (live runs, 2026-11-28)
+
+All three ran on Ahmad's machine against the live OSV API with
+`python -m triage_agent <repo> --no-llm` (free: no API key, no Claude call). The numbers below
+are copied from those runs' output.
+
+| Repo | Type | Vulnerable (X) | Imported (Y) | Unknown | Not imported |
+|---|---|---|---|---|---|
+| [juice-shop/juice-shop](https://github.com/juice-shop/juice-shop) | Node | 20 | 17 | 2 | 1 |
+| [adeyosemanputra/pygoat](https://github.com/adeyosemanputra/pygoat) | Python | 35 | 13 | 16 | 6 |
+| [DefectDojo/django-DefectDojo](https://github.com/DefectDojo/django-DefectDojo) at tag `2.0.0` | Python + Node | 25 | 13 | 12 | 0 |
+| **Total** | | **80** | **43** | 30 | 7 |
+
+- **Reduction:** (80 - 43) / 80 = **46.25%**. 37 of the 80 vulnerable dependencies aren't
+  imported by the code.
+- **Stricter count:** 1 of the 43 imports is test code only (vcrpy in DefectDojo). Counting only
+  app code gives 42, a 47.5% reduction.
+- **Tests:** 61 pytest tests, and all 61 pass (`python -m pytest -q`, 2026-11-28).
+- **Batched OSV check:** on pygoat, `scripts/compare_osv.py` returned the same 729 vuln IDs
+  batched (1.5s) and one at a time (37.1s): `MATCH`.
+
+### False positives and false negatives seen in these runs
+
+- **"Imported" is not "reachable" (over-counting Y).** Juice Shop has 17 of 20 imported, but some
+  of the evidence is ordinary use that doesn't touch the vulnerable feature, such as Angular's
+  `RouterModule.forRoot`. An earlier keyed Claude run judged only 7 of 19 reachable. So Y is an
+  upper bound on what really matters.
+- **"Calls it?" is noisy on big frameworks.** Django matches `HttpResponse()` and
+  `forms.CharField(...)`, because its 21 to 96 advisories name many functions.
+- **Possible false negatives (under-counting).** Ranges are checked at their lowest allowed
+  version (lockfiles aren't read), and npm transitive dependencies aren't checked at all.
+  DefectDojo's browser libraries (moment, jszip, bootstrap, datatables.net) are "unknown" because
+  HTML templates aren't scanned, though they are used.
+- **"Unknown" covers real use.** Packages that Django loads by name (django-allauth,
+  social-auth-app-django) or that an imported package pulls in (urllib3 via requests) are "unknown",
+  not "not imported". That's correct, but it means "not imported" (7 here) is the only bucket
+  that's safe to call unused.
+- **DefectDojo differs from the offline run by one package.** Live OSV found 25, the offline
+  export found 24; the extra one is `django_celery_results 2.0.1`, most likely from an advisory
+  published after the export.
+
+## Earlier offline runs (2026-11-27)
+
 Runs from 2026-11-27, all with `--no-llm` (free, so no fix notes). The ranking is the same with or
 without Claude; Claude only adds the notes.
 
