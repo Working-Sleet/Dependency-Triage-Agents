@@ -21,7 +21,12 @@ triage path/to/repo --no-llm                 # free: no API key, no Claude
 triage path/to/repo --no-llm --json out.json # also write the full results as JSON
 triage path/to/repo                          # adds Claude fix notes for the top 5 (needs ANTHROPIC_API_KEY)
 python -m pytest -q                          # tests mock OSV and Claude; no network, no key
+python scripts/compare_osv.py path/to/repo   # check batched OSV lookups match one-at-a-time ones
 ```
+
+OSV lookups go through `sources.query_osv_batch(pairs)`: `POST /v1/querybatch` in chunks of up
+to 1000, following `next_page_token`, 10s timeout, and a clear `OSVError` on a timeout or non-200.
+`sources.query_osv(name, version)` does one package at a time, for debugging.
 
 `dep-triage` still works as another name for the same command.
 
