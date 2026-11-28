@@ -107,13 +107,95 @@ def parse_advisory(v: dict, dep: Dependency) -> Advisory:
     )
 
 
+OSV_QUERY = "https://api.osv.dev/v1/query"
+OSV_TIMEOUT = 10  # seconds, per OSV request
+
+
+class OSVError(RuntimeError):
+    """An OSV request failed (timeout, network error, non-200, or a malformed reply)."""
+
+
+def _osv_call(client: httpx.Client, method: str, url: str, **kw) -> dict:
+    try:
+        r = client.request(method, url, timeout=OSV_TIMEOUT, **kw)
+    except httpx.TimeoutException as e:
+        raise OSVError(f"OSV timed out after {OSV_TIMEOUT}s on {url}") from e
+    except httpx.HTTPError as e:
+        raise OSVError(f"OSV request to {url} failed: {e}") from e
+    if r.status_code != 200:
+        raise OSVError(f"OSV returned HTTP {r.status_code} for {url}: {r.text[:200]}")
+    try:
+        return r.json()
+    except ValueError as e:
+        raise OSVError(f"OSV returned invalid JSON for {url}") from e
+
+
+def _query(name: str, version: str, ecosystem: str, page_token: str | None = None) -> dict:
+    q = {"package": {"name": name, "ecosystem": ecosystem}, "version": version}
+    if page_token:
+        q["page_token"] = page_token
+    return q
+
+
+def query_osv(name: str, version: str, client: httpx.Client | None = None, ecosystem: str = "PyPI") -> list[str]:
+    """Vuln IDs for one package version via POST /v1/query. One request per package: kept for
+    debugging and for checking query_osv_batch against it (scripts/compare_osv.py)."""
+    own = client is None
+    client = client or httpx.Client(follow_redirects=True)
+    try:
+        ids, token = [], None
+        while True:
+            data = _osv_call(client, "POST", OSV_QUERY, json=_query(name, version, ecosystem, token))
+            ids += [v["id"] for v in data.get("vulns") or []]
+            token = data.get("next_page_token")
+            if not token:
+                return ids
+    finally:
+        if own:
+            client.close()
+
+
+def query_osv_batch(pairs: list[tuple[str, str]], client: httpx.Client | None = None,
+                    ecosystem: str = "PyPI") -> dict[tuple[str, str], list[str]]:
+    """Vuln IDs for many (name, version) pairs via POST /v1/querybatch.
+
+    - Up to BATCH_SIZE (1000) queries per request; results come back in query order.
+    - querybatch returns IDs only (plus `modified`); details come from /v1/vulns/{id}.
+    - A result with `next_page_token` has more IDs: those packages are re-queried with the
+      token until no token is left.
+    - Raises OSVError on a timeout, a non-200 or a reply with the wrong number of results.
+    """
+    own = client is None
+    client = client or httpx.Client(follow_redirects=True)
+    unique = list(dict.fromkeys(pairs))
+    out: dict[tuple[str, str], list[str]] = {p: [] for p in unique}
+    try:
+        pending = [(p, None) for p in unique]  # (pair, page_token)
+        while pending:
+            again = []
+            for start in range(0, len(pending), BATCH_SIZE):
+                chunk = pending[start:start + BATCH_SIZE]
+                body = {"queries": [_query(n, v, ecosystem, tok) for (n, v), tok in chunk]}
+                results = _osv_call(client, "POST", OSV_BATCH, json=body).get("results")
+                if not isinstance(results, list) or len(results) != len(chunk):
+                    got = len(results) if isinstance(results, list) else "no"
+                    raise OSVError(f"OSV querybatch sent {got} results for {len(chunk)} queries")
+                for (pair, _), result in zip(chunk, results):
+                    out[pair] += [v["id"] for v in (result or {}).get("vulns") or []]
+                    if (result or {}).get("next_page_token"):
+                        again.append((pair, result["next_page_token"]))
+            pending = again
+        return out
+    finally:
+        if own:
+            client.close()
+
+
 def _vuln(client: httpx.Client, vid: str, cache: Cache) -> dict:
     hit = cache.get("osv-vuln", vid)
     if hit is not None:
         return hit
-    r = client.get(OSV_VULN.format(id=vid))
-    r.raise_for_status()
-    data = r.json()
+    data = _osv_call(client, "GET", OSV_VULN.format(id=vid))
     cache.set("osv-vuln", vid, data)
     return data
 
@@ -122,23 +204,20 @@ def advisories_for(client: httpx.Client, deps: list[Dependency],
                    cache: Cache = NO_CACHE) -> dict[int, list[Advisory]]:
     """Return advisories keyed by index into `deps`. Deps without a usable version are skipped."""
     ids: dict[int, list[str]] = {}
-    todo: list[tuple[int, dict, str]] = []
+    todo: dict[str, list[tuple[int, Dependency, str]]] = {}  # ecosystem -> uncached deps
     for i, d in enumerate(deps):
         if not d.version:
             continue
-        q = {"package": {"name": d.name, "ecosystem": d.ecosystem}, "version": d.version}
         key = f"{d.ecosystem}:{d.name}@{d.version}"
         hit = cache.get("osv-query", key)
         if hit is not None:
             ids[i] = hit
         else:
-            todo.append((i, q, key))
-    for start in range(0, len(todo), BATCH_SIZE):
-        chunk = todo[start:start + BATCH_SIZE]
-        r = client.post(OSV_BATCH, json={"queries": [q for _, q, _ in chunk]})
-        r.raise_for_status()
-        for (i, _, key), result in zip(chunk, r.json().get("results", [])):
-            ids[i] = [v["id"] for v in result.get("vulns") or []]
+            todo.setdefault(d.ecosystem, []).append((i, d, key))
+    for ecosystem, items in todo.items():
+        found = query_osv_batch([(d.name, d.version) for _, d, _ in items], client, ecosystem)
+        for i, d, key in items:
+            ids[i] = found[(d.name, d.version)]
             cache.set("osv-query", key, ids[i])
     out: dict[int, list[Advisory]] = {}
     for i, vids in ids.items():
@@ -166,7 +245,7 @@ def gather(deps: list[Dependency], client: httpx.Client | None = None, cache: Ca
             info = [{"version": None, "requires": []}] * len(deps)
         try:
             advs = advisories_for(client, deps, cache)
-        except httpx.HTTPError as e:
+        except (OSVError, httpx.HTTPError) as e:
             print(f"warning: OSV advisory lookup failed ({e}); continuing without advisories", file=sys.stderr)
             advs = {}
             advisory_error = str(e)
