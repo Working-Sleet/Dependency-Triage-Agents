@@ -1,0 +1,1785 @@
+{
+  "meta": {
+    "root": "juice-shop",
+    "manifests": 2,
+    "dependencies": 159,
+    "checked": 159,
+    "unchecked": 0,
+    "advisories_checked": true,
+    "fix_notes_by": null,
+    "notes_error": null
+  },
+  "summary": "20 vulnerable packages: 17 imported by your code, 2 unknown, 1 not imported.",
+  "findings": [
+    {
+      "rank": 1,
+      "package": "sequelize",
+      "ecosystem": "npm",
+      "version": "6.37.3",
+      "version_source": "range_min",
+      "manifests": [
+        "package.json"
+      ],
+      "dev": false,
+      "severity": 9.8,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "32 files",
+      "score": 9.8,
+      "risk": "critical",
+      "fixed_version": "6.37.8",
+      "advisories": [
+        {
+          "id": "GHSA-6457-6jrx-69cr",
+          "summary": "Sequelize v6 Vulnerable to SQL Injection via JSON Column Cast Type",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2026-30951"
+          ],
+          "fixed_versions": [
+            "6.37.8"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-30951"
+        },
+        {
+          "id": "GHSA-v8fg-2rw7-q452",
+          "summary": "Sequelize: SQL Injection (Oracle DB)",
+          "severity": "CRITICAL",
+          "cvss": 9.8,
+          "aliases": [
+            "CVE-2026-69240"
+          ],
+          "fixed_versions": [
+            "6.37.4"
+          ],
+          "url": "https://github.com/sequelize/sequelize/security/advisories/GHSA-v8fg-2rw7-q452"
+        }
+      ],
+      "evidence": [
+        "lib/challengeUtils.ts:113: await ChallengeModel.update({ codingChallengeStatus: 1 }, { where: { key, codingChallengeStatus: { [Op.lt]: 2 } } })",
+        "lib/noUpdate.ts:30: const validationErrors: ValidationErrorItem[] = []",
+        "lib/noUpdate.ts:41: new ValidationErrorItem("
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null
+    },
+    {
+      "rank": 2,
+      "package": "jsonwebtoken",
+      "ecosystem": "npm",
+      "version": "0.4.0",
+      "version_source": "pinned",
+      "manifests": [
+        "package.json"
+      ],
+      "dev": false,
+      "severity": 9.5,
+      "severity_source": "label",
+      "usage": "imported",
+      "usage_detail": "4 files",
+      "score": 9.5,
+      "risk": "critical",
+      "fixed_version": "9.0.0",
+      "advisories": [
+        {
+          "id": "GHSA-8cf7-32gw-wr33",
+          "summary": "jsonwebtoken unrestricted key type could lead to legacy keys usage ",
+          "severity": "HIGH",
+          "cvss": 8.1,
+          "aliases": [
+            "CVE-2022-23539"
+          ],
+          "fixed_versions": [
+            "9.0.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-23539"
+        },
+        {
+          "id": "GHSA-c7hr-j4mj-j2w6",
+          "summary": "Verification Bypass in jsonwebtoken",
+          "severity": "CRITICAL",
+          "cvss": null,
+          "aliases": [
+            "CVE-2015-9235"
+          ],
+          "fixed_versions": [
+            "4.2.2"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2015-9235"
+        },
+        {
+          "id": "GHSA-hjrf-2m68-5959",
+          "summary": "jsonwebtoken's insecure implementation of key retrieval function could lead to Forgeable Public/Private Tokens from RSA to HMAC",
+          "severity": "MODERATE",
+          "cvss": 5.0,
+          "aliases": [
+            "CVE-2022-23541"
+          ],
+          "fixed_versions": [
+            "9.0.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-23541"
+        },
+        {
+          "id": "GHSA-qwph-4952-7xr6",
+          "summary": "jsonwebtoken vulnerable to signature validation bypass due to insecure default algorithm in jwt.verify()",
+          "severity": "MODERATE",
+          "cvss": 6.4,
+          "aliases": [
+            "CVE-2022-23540"
+          ],
+          "fixed_versions": [
+            "9.0.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-23540"
+        }
+      ],
+      "evidence": [
+        "lib/insecurity.ts:54: export const authorize = (user = {}) => jwt.sign(user, privateKey, { expiresIn: '6h', algorithm: 'RS256' })",
+        "lib/insecurity.ts:189: jwt.verify(token, publicKey, (err: Error | null, decoded: any) => {",
+        "routes/passkey.ts:46: return jwt.sign({ ...payload, exp: Math.round(Date.now() / 1000) + ceremonyTokenLifetime }, ceremonySecret, { algorithm: 'HS256' })"
+      ],
+      "calls_advisory_function": true,
+      "fix_note": null
+    },
+    {
+      "rank": 3,
+      "package": "marsdb",
+      "ecosystem": "npm",
+      "version": "0.6.11",
+      "version_source": "range_min",
+      "manifests": [
+        "package.json"
+      ],
+      "dev": false,
+      "severity": 9.5,
+      "severity_source": "label",
+      "usage": "imported",
+      "usage_detail": "1 file",
+      "score": 9.5,
+      "risk": "critical",
+      "fixed_version": null,
+      "advisories": [
+        {
+          "id": "GHSA-5mrr-rgp6-x4gr",
+          "summary": "Command Injection in marsdb",
+          "severity": "CRITICAL",
+          "cvss": null,
+          "aliases": [],
+          "fixed_versions": [],
+          "url": "https://github.com/bkimminich/juice-shop/issues/1173"
+        }
+      ],
+      "evidence": [
+        "data/mongodb.ts:9: export const reviewsCollection = new MarsDB.Collection('posts')",
+        "data/mongodb.ts:10: export const ordersCollection = new MarsDB.Collection('orders')",
+        "data/mongodb.ts:7: import * as MarsDB from 'marsdb'"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null
+    },
+    {
+      "rank": 4,
+      "package": "lodash-es",
+      "ecosystem": "npm",
+      "version": "4.17.21",
+      "version_source": "range_min",
+      "manifests": [
+        "frontend/package.json"
+      ],
+      "dev": false,
+      "severity": 8.1,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "2 files",
+      "score": 8.1,
+      "risk": "high",
+      "fixed_version": "4.18.0",
+      "advisories": [
+        {
+          "id": "GHSA-r5fr-rjxr-66jc",
+          "summary": "lodash vulnerable to Code Injection via `_.template` imports key names",
+          "severity": "HIGH",
+          "cvss": 8.1,
+          "aliases": [
+            "CVE-2026-4800"
+          ],
+          "fixed_versions": [
+            "4.18.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-4800"
+        },
+        {
+          "id": "GHSA-xxjr-mmjv-4gpg",
+          "summary": "Lodash has Prototype Pollution Vulnerability in `_.unset`, `_.omit`, and `_.pullAt` functions",
+          "severity": "MODERATE",
+          "cvss": 6.5,
+          "aliases": [
+            "CVE-2025-13465"
+          ],
+          "fixed_versions": [
+            "4.17.23"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-13465"
+        }
+      ],
+      "evidence": [
+        "frontend/src/app/score-board/components/filter-settings/pipes/difficulty-selection-summary.pipe.ts:21: const sortedDifficulties = sortBy(selectedDifficulties)",
+        "frontend/src/app/score-board/helpers/challenge-sorting.ts:8: return sortBy(challenges, ['difficulty', 'tutorialOrder', 'name'])",
+        "frontend/src/app/score-board/components/filter-settings/pipes/difficulty-selection-summary.pipe.ts:3: import sortBy from 'lodash-es/sortBy'"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null
+    },
+    {
+      "rank": 5,
+      "package": "@angular/common",
+      "ecosystem": "npm",
+      "version": "22.0.1",
+      "version_source": "range_min",
+      "manifests": [
+        "frontend/package.json"
+      ],
+      "dev": false,
+      "severity": 8.0,
+      "severity_source": "label",
+      "usage": "imported",
+      "usage_detail": "56 files",
+      "score": 8.0,
+      "risk": "high",
+      "fixed_version": "22.1.1",
+      "advisories": [
+        {
+          "id": "GHSA-jhpw-976m-542j",
+          "summary": "Angular: Cache-Key Ambiguity in HttpTransferCache Leading to Cross-Request Response Reuse and State Poisoning",
+          "severity": "HIGH",
+          "cvss": null,
+          "aliases": [
+            "CVE-2026-68945"
+          ],
+          "fixed_versions": [
+            "20.3.27",
+            "21.2.19",
+            "22.0.2"
+          ],
+          "url": "https://github.com/angular/angular/security/advisories/GHSA-jhpw-976m-542j"
+        },
+        {
+          "id": "GHSA-p297-fm68-3q8c",
+          "summary": "Angular: Information Leak via `HttpTransferCache` Bypass When Using `withRequestsMadeViaParent`",
+          "severity": "MODERATE",
+          "cvss": 4.0,
+          "aliases": [
+            "CVE-2026-88059"
+          ],
+          "fixed_versions": [
+            "20.3.28",
+            "21.2.20",
+            "22.1.1"
+          ],
+          "url": "https://github.com/angular/angular/security/advisories/GHSA-p297-fm68-3q8c"
+        }
+      ],
+      "evidence": [
+        "frontend/src/app/Services/chat.service.ts:43: if (event.type === HttpEventType.DownloadProgress) {",
+        "frontend/src/main.ts:120: provideHttpClient(withInterceptorsFromDi()),",
+        "frontend/src/app/Services/address.service.ts:8: import { HttpClient } from '@angular/common/http'"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null
+    },
+    {
+      "rank": 6,
+      "package": "@angular/router",
+      "ecosystem": "npm",
+      "version": "22.0.1",
+      "version_source": "range_min",
+      "manifests": [
+        "frontend/package.json"
+      ],
+      "dev": false,
+      "severity": 8.0,
+      "severity_source": "label",
+      "usage": "imported",
+      "usage_detail": "34 files",
+      "score": 8.0,
+      "risk": "high",
+      "fixed_version": "22.2.1",
+      "advisories": [
+        {
+          "id": "GHSA-57xq-rjx2-v5xh",
+          "summary": "@angular/router: Denial of Service via RouterLink Query Parameter Retention in Server-Side Rendering (SSR)",
+          "severity": "HIGH",
+          "cvss": null,
+          "aliases": [
+            "CVE-2026-111751"
+          ],
+          "fixed_versions": [
+            "21.2.25",
+            "22.2.1"
+          ],
+          "url": "https://github.com/angular/angular/security/advisories/GHSA-57xq-rjx2-v5xh"
+        },
+        {
+          "id": "GHSA-62vg-58rm-qff7",
+          "summary": "@angular/router: Denial of Service via Unmatched Empty-Path Outlet Route Matching in Server-Side Rendering (SSR)",
+          "severity": "HIGH",
+          "cvss": null,
+          "aliases": [
+            "CVE-2026-111752"
+          ],
+          "fixed_versions": [
+            "20.3.33",
+            "21.2.25",
+            "22.2.1"
+          ],
+          "url": "https://github.com/angular/angular/security/advisories/GHSA-62vg-58rm-qff7"
+        },
+        {
+          "id": "GHSA-ff3f-86qr-9cv3",
+          "summary": "Angular Server-Side Rendering (SSR): Denial of Service via Numeric URL Matrix Parameters",
+          "severity": "HIGH",
+          "cvss": null,
+          "aliases": [
+            "CVE-2026-101896"
+          ],
+          "fixed_versions": [
+            "20.3.32",
+            "21.2.24",
+            "22.2.0"
+          ],
+          "url": "https://github.com/angular/angular/security/advisories/GHSA-ff3f-86qr-9cv3"
+        }
+      ],
+      "evidence": [
+        "frontend/src/app/app.routing.ts:285: export const Routing = RouterModule.forRoot(routes, { useHash: true })",
+        "frontend/src/app/faucet/faucet.module.ts:25: RouterModule.forChild(routes),",
+        "frontend/src/app/wallet-web3/wallet-web3.module.ts:25: RouterModule.forChild(routes),"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null
+    },
+    {
+      "rank": 7,
+      "package": "express-jwt",
+      "ecosystem": "npm",
+      "version": "0.1.3",
+      "version_source": "pinned",
+      "manifests": [
+        "package.json"
+      ],
+      "dev": false,
+      "severity": 7.7,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "1 file",
+      "score": 7.7,
+      "risk": "high",
+      "fixed_version": "6.0.0",
+      "advisories": [
+        {
+          "id": "GHSA-6g6m-m6h5-w9gf",
+          "summary": "Authorization bypass in express-jwt",
+          "severity": "HIGH",
+          "cvss": 7.7,
+          "aliases": [
+            "CVE-2020-15084"
+          ],
+          "fixed_versions": [
+            "6.0.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2020-15084"
+        }
+      ],
+      "evidence": [
+        "lib/insecurity.ts:52: export const isAuthorized = () => expressJwt(({ secret: publicKey }) as any)",
+        "lib/insecurity.ts:53: export const denyAll = () => expressJwt({ secret: '' + Math.random() } as any)",
+        "lib/insecurity.ts:10: import expressJwt from 'express-jwt'"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null
+    },
+    {
+      "rank": 8,
+      "package": "js-yaml",
+      "ecosystem": "npm",
+      "version": "3.14.0",
+      "version_source": "range_min",
+      "manifests": [
+        "package.json"
+      ],
+      "dev": false,
+      "severity": 7.5,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "7 files",
+      "score": 7.5,
+      "risk": "high",
+      "fixed_version": "3.15.2",
+      "advisories": [
+        {
+          "id": "GHSA-2883-xcg3-v3hh",
+          "summary": "js-yaml: maxTotalMergeKeys does not limit CPU use for empty merge sources",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2026-84375"
+          ],
+          "fixed_versions": [
+            "3.15.2",
+            "4.3.2"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-84375"
+        },
+        {
+          "id": "GHSA-52cp-r559-cp3m",
+          "summary": "js-yaml: YAML merge-key chains can force quadratic CPU consumption",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2026-59869"
+          ],
+          "fixed_versions": [
+            "3.15.0",
+            "4.3.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-59869"
+        },
+        {
+          "id": "GHSA-5p4m-2wfm-xmqj",
+          "summary": "JS-YAML: Quadratic CPU consumption in !!omap resolution (3.x and 4.x) \u2014 CVE-2026-59870 fix not backported",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [],
+          "fixed_versions": [
+            "3.15.1",
+            "4.3.1"
+          ],
+          "url": "https://github.com/nodeca/js-yaml/security/advisories/GHSA-5p4m-2wfm-xmqj"
+        },
+        {
+          "id": "GHSA-h67p-54hq-rp68",
+          "summary": "JS-YAML: Quadratic-complexity DoS in merge key handling via repeated aliases",
+          "severity": "MODERATE",
+          "cvss": 5.3,
+          "aliases": [
+            "CVE-2026-53550"
+          ],
+          "fixed_versions": [
+            "3.15.0",
+            "4.2.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-53550"
+        },
+        {
+          "id": "GHSA-mh29-5h37-fv8m",
+          "summary": "js-yaml has prototype pollution in merge (<<)",
+          "severity": "MODERATE",
+          "cvss": 5.3,
+          "aliases": [
+            "CVE-2025-64718"
+          ],
+          "fixed_versions": [
+            "3.14.2",
+            "4.1.1"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-64718"
+        }
+      ],
+      "evidence": [
+        "lib/scripts/lintConfig.ts:22: configuration = yaml.load(await readFile(file, 'utf8'))",
+        "routes/fileUpload.ts:114: const yamlString = vm.runInContext('JSON.stringify(yaml.load(data))', sandbox, { timeout: 2000 })",
+        "routes/vulnCodeFixes.ts:83: const codingChallengeInfos = yaml.load(fs.readFileSync('./data/static/codefixes/' + key + '.info.yml', 'utf8'))"
+      ],
+      "calls_advisory_function": true,
+      "fix_note": null
+    },
+    {
+      "rank": 9,
+      "package": "compression",
+      "ecosystem": "npm",
+      "version": "1.8.1",
+      "version_source": "range_min",
+      "manifests": [
+        "package.json"
+      ],
+      "dev": false,
+      "severity": 7.5,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "1 file",
+      "score": 7.5,
+      "risk": "high",
+      "fixed_version": "1.8.2",
+      "advisories": [
+        {
+          "id": "GHSA-vc2v-76pw-4v95",
+          "summary": "compression vulnerable to Denial of Service via memory leak on premature response close",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2026-87776"
+          ],
+          "fixed_versions": [
+            "1.8.2"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-87776"
+        }
+      ],
+      "evidence": [
+        "server.ts:180: app.use(compression())",
+        "server.ts:20: import compression from 'compression'"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null
+    },
+    {
+      "rank": 10,
+      "package": "multer",
+      "ecosystem": "npm",
+      "version": "2.4.0",
+      "version_source": "range_min",
+      "manifests": [
+        "package.json"
+      ],
+      "dev": false,
+      "severity": 7.5,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "1 file",
+      "score": 7.5,
+      "risk": "high",
+      "fixed_version": "2.5.0",
+      "advisories": [
+        {
+          "id": "GHSA-q7qp-rjg7-q26m",
+          "summary": "multer vulnerable to Denial of Service via a pending asynchronous fileFilter after request teardown",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2026-113872"
+          ],
+          "fixed_versions": [
+            "2.5.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-113872"
+        }
+      ],
+      "evidence": [
+        "server.ts:732: const uploadToMemory = multer({ storage: multer.memoryStorage(), limits: { fileSize: 200000 } })",
+        "server.ts:738: const uploadToDisk = multer({",
+        "server.ts:739: storage: multer.diskStorage({"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null
+    },
+    {
+      "rank": 11,
+      "package": "sanitize-html",
+      "ecosystem": "npm",
+      "version": "1.4.2",
+      "version_source": "pinned",
+      "manifests": [
+        "package.json"
+      ],
+      "dev": false,
+      "severity": 7.5,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "2 files",
+      "score": 7.5,
+      "risk": "high",
+      "fixed_version": "2.18.0",
+      "advisories": [
+        {
+          "id": "GHSA-3j7m-hmh3-9jmp",
+          "summary": "Cross-Site Scripting in sanitize-html",
+          "severity": "MODERATE",
+          "cvss": 6.1,
+          "aliases": [
+            "CVE-2016-1000237"
+          ],
+          "fixed_versions": [
+            "1.4.3"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2016-1000237"
+        },
+        {
+          "id": "GHSA-cgfm-xwp7-2cvr",
+          "summary": "Sanitize-html Vulnerable To REDoS Attacks",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2022-25887"
+          ],
+          "fixed_versions": [
+            "2.7.1"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-25887"
+        },
+        {
+          "id": "GHSA-cv27-6wvh-8x7j",
+          "summary": "ApostropheCMS: Incomplete CVE-2026-53606: `meta http-equiv=refresh` `content` still ships `javascript:` / `data:` URLs",
+          "severity": "MODERATE",
+          "cvss": 5.4,
+          "aliases": [
+            "CVE-2026-113661"
+          ],
+          "fixed_versions": [
+            "2.18.0"
+          ],
+          "url": "https://github.com/apostrophecms/apostrophe/security/advisories/GHSA-cv27-6wvh-8x7j"
+        },
+        {
+          "id": "GHSA-jxwj-j7wr-gfrw",
+          "summary": "ApostropheCMS: Mutation-XSS / allowedTags bypass via literal `</textarea/>` solidus close",
+          "severity": "MODERATE",
+          "cvss": 6.1,
+          "aliases": [
+            "CVE-2026-63670"
+          ],
+          "fixed_versions": [
+            "2.17.6"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-63670"
+        },
+        {
+          "id": "GHSA-mjxr-4v3x-q3m4",
+          "summary": "Improper Input Validation in sanitize-html",
+          "severity": "MODERATE",
+          "cvss": 5.3,
+          "aliases": [
+            "CVE-2021-26540"
+          ],
+          "fixed_versions": [
+            "2.3.2"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-26540"
+        },
+        {
+          "id": "GHSA-qhxp-v273-g94h",
+          "summary": "sanitize-html is vulnerable to XSS through incomprehensive sanitization",
+          "severity": "MODERATE",
+          "cvss": 6.1,
+          "aliases": [
+            "CVE-2019-25225"
+          ],
+          "fixed_versions": [
+            "2.0.0-beta"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2019-25225"
+        },
+        {
+          "id": "GHSA-rjqq-98f6-6j3r",
+          "summary": "Improper Input Validation in sanitize-html",
+          "severity": "MODERATE",
+          "cvss": 5.3,
+          "aliases": [
+            "CVE-2021-26539"
+          ],
+          "fixed_versions": [
+            "2.3.1"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-26539"
+        },
+        {
+          "id": "GHSA-rm97-x556-q36h",
+          "summary": "sanitize-html Information Exposure vulnerability",
+          "severity": "MODERATE",
+          "cvss": 5.3,
+          "aliases": [
+            "CVE-2024-21501"
+          ],
+          "fixed_versions": [
+            "2.12.1"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-21501"
+        },
+        {
+          "id": "GHSA-x3q4-9hxx-gx8m",
+          "summary": "ApostropheCMS sanitize-html: nonTextTags discard region ends early on an implied close, letting <noscript> content render",
+          "severity": "MODERATE",
+          "cvss": null,
+          "aliases": [
+            "CVE-2026-113654"
+          ],
+          "fixed_versions": [
+            "2.18.0"
+          ],
+          "url": "https://github.com/apostrophecms/apostrophe/security/advisories/GHSA-x3q4-9hxx-gx8m"
+        },
+        {
+          "id": "GHSA-xc6g-ggrc-qq4r",
+          "summary": "Cross-Site Scripting in sanitize-html",
+          "severity": "MODERATE",
+          "cvss": null,
+          "aliases": [
+            "CVE-2017-16016"
+          ],
+          "fixed_versions": [
+            "1.11.4"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2017-16016"
+        }
+      ],
+      "evidence": [
+        "lib/challengeUtils.ts:65: challenge: challenge.name + ' (' + entities.decode(sanitizeHtml(challenge.description, { allowedTags: [], allowedAttributes: {} })) + ')',",
+        "lib/insecurity.ts:58: export const sanitizeHtml = (html: string) => sanitizeHtmlLib(html)",
+        "lib/challengeUtils.ts:5: import sanitizeHtml from 'sanitize-html'"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null
+    },
+    {
+      "rank": 12,
+      "package": "zod",
+      "ecosystem": "npm",
+      "version": "4.4.3",
+      "version_source": "range_min",
+      "manifests": [
+        "package.json"
+      ],
+      "dev": false,
+      "severity": 7.5,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "2 files",
+      "score": 7.5,
+      "risk": "high",
+      "fixed_version": "4.6.6",
+      "advisories": [
+        {
+          "id": "GHSA-mrhx-c7xc-m3w5",
+          "summary": "Zod can exhaust memory while validating oversized constrained collections",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2023-54404"
+          ],
+          "fixed_versions": [
+            "4.6.6"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-54404"
+        }
+      ],
+      "evidence": [
+        "lib/config.schema.ts:11: const ChatBotSchema = z.object({",
+        "lib/config.schema.ts:12: name: z.string(),",
+        "lib/config.schema.ts:13: avatar: z.string(),"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null
+    },
+    {
+      "rank": 13,
+      "package": "notevil",
+      "ecosystem": "npm",
+      "version": "1.3.3",
+      "version_source": "range_min",
+      "manifests": [
+        "package.json"
+      ],
+      "dev": false,
+      "severity": 6.5,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "1 file",
+      "score": 6.5,
+      "risk": "medium",
+      "fixed_version": null,
+      "advisories": [
+        {
+          "id": "GHSA-8g4m-cjm2-96wq",
+          "summary": "Sandbox escape in notevil and argencoders-notevil",
+          "severity": "MODERATE",
+          "cvss": 6.5,
+          "aliases": [
+            "CVE-2021-23771"
+          ],
+          "fixed_versions": [],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-23771"
+        }
+      ],
+      "evidence": [
+        "routes/b2bOrder.ts:23: vm.runInContext('safeEval(orderLinesData)', sandbox, { timeout: 2000 })",
+        "routes/b2bOrder.ts:9: import { eval as safeEval } from 'notevil'"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null
+    },
+    {
+      "rank": 14,
+      "package": "@angular/core",
+      "ecosystem": "npm",
+      "version": "22.0.1",
+      "version_source": "range_min",
+      "manifests": [
+        "frontend/package.json"
+      ],
+      "dev": false,
+      "severity": 5.5,
+      "severity_source": "label",
+      "usage": "imported",
+      "usage_detail": "132 files",
+      "score": 5.5,
+      "risk": "medium",
+      "fixed_version": "22.1.0",
+      "advisories": [
+        {
+          "id": "GHSA-hh8m-fm6v-7cvg",
+          "summary": "Angular: Sanitization bypass via directive host bindings on concrete host elements in @angular/core and @angular/compiler",
+          "severity": "MODERATE",
+          "cvss": null,
+          "aliases": [
+            "CVE-2026-88057"
+          ],
+          "fixed_versions": [
+            "20.3.28",
+            "21.2.20",
+            "22.1.0"
+          ],
+          "url": "https://github.com/angular/angular/security/advisories/GHSA-hh8m-fm6v-7cvg"
+        }
+      ],
+      "evidence": [
+        "frontend/src/app/Services/address.service.ts:11: @Injectable({",
+        "frontend/src/app/Services/address.service.ts:15: private readonly http = inject(HttpClient)",
+        "frontend/src/app/Services/administration.service.ts:11: @Injectable({"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null
+    },
+    {
+      "rank": 15,
+      "package": "file-type",
+      "ecosystem": "npm",
+      "version": "16.5.4",
+      "version_source": "range_min",
+      "manifests": [
+        "package.json"
+      ],
+      "dev": false,
+      "severity": 5.3,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "1 file",
+      "score": 5.3,
+      "risk": "medium",
+      "fixed_version": "21.3.1",
+      "advisories": [
+        {
+          "id": "GHSA-5v7r-6r5c-r473",
+          "summary": "file-type affected by infinite loop in ASF parser on malformed input with zero-size sub-header",
+          "severity": "MODERATE",
+          "cvss": 5.3,
+          "aliases": [
+            "CVE-2026-31808"
+          ],
+          "fixed_versions": [
+            "21.3.1"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-31808"
+        }
+      ],
+      "evidence": [
+        "routes/profileImageFileUpload.ts:23: const uploadedFileType = await fileType.fromBuffer(buffer)",
+        "routes/profileImageFileUpload.ts:8: import fileType from 'file-type'"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null
+    },
+    {
+      "rank": 16,
+      "package": "morgan",
+      "ecosystem": "npm",
+      "version": "1.10.0",
+      "version_source": "range_min",
+      "manifests": [
+        "package.json"
+      ],
+      "dev": false,
+      "severity": 5.3,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "1 file",
+      "score": 5.3,
+      "risk": "medium",
+      "fixed_version": "1.12.1",
+      "advisories": [
+        {
+          "id": "GHSA-4vj7-5mj6-jm8m",
+          "summary": "morgan vulnerable to Log Forging via unneutralized control characters in :remote-user",
+          "severity": "MODERATE",
+          "cvss": 5.3,
+          "aliases": [
+            "CVE-2026-5078"
+          ],
+          "fixed_versions": [
+            "1.11.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-5078"
+        },
+        {
+          "id": "GHSA-9f6g-j8ch-79g4",
+          "summary": "morgan vulnerable to Log Injection via unescaped double quote in quoted log fields",
+          "severity": "MODERATE",
+          "cvss": 5.3,
+          "aliases": [
+            "CVE-2026-87859"
+          ],
+          "fixed_versions": [
+            "1.12.1"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-87859"
+        },
+        {
+          "id": "GHSA-jxfw-x594-9x9m",
+          "summary": "morgan vulnerable to Log Forging via unescaped Unicode line separators",
+          "severity": "MODERATE",
+          "cvss": 5.3,
+          "aliases": [
+            "CVE-2026-15603"
+          ],
+          "fixed_versions": [
+            "1.12.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-15603"
+        }
+      ],
+      "evidence": [
+        "server.ts:368: app.use(morgan('combined', { stream: accessLogStream }))",
+        "server.ts:10: import morgan from 'morgan'"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null
+    },
+    {
+      "rank": 17,
+      "package": "vitest",
+      "ecosystem": "npm",
+      "version": "4.1.1",
+      "version_source": "range_min",
+      "manifests": [
+        "frontend/package.json"
+      ],
+      "dev": true,
+      "severity": 5.9,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "1 file",
+      "score": 2.95,
+      "risk": "low",
+      "fixed_version": "4.1.11",
+      "advisories": [
+        {
+          "id": "GHSA-82fw-gwwq-j7x9",
+          "summary": "Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock",
+          "severity": "MODERATE",
+          "cvss": 5.9,
+          "aliases": [
+            "CVE-2026-84373"
+          ],
+          "fixed_versions": [
+            "4.1.11",
+            "5.0.0-rc.2"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-84373"
+        }
+      ],
+      "evidence": [
+        "frontend/vitest-base.config.mts:15: export default defineConfig({",
+        "frontend/vitest-base.config.mts:2: import { defineConfig } from 'vitest/config'",
+        "frontend/src/app/shared/codemirror-extensions.spec.ts:12: describe('codemirror-extensions', () => {"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null
+    },
+    {
+      "rank": 18,
+      "package": "@cyclonedx/cyclonedx-npm",
+      "ecosystem": "npm",
+      "version": "2.0.0",
+      "version_source": "range_min",
+      "manifests": [
+        "package.json"
+      ],
+      "dev": true,
+      "severity": 8.0,
+      "severity_source": "label",
+      "usage": "unknown",
+      "usage_detail": "not imported, but named in Dockerfile",
+      "score": 2.4,
+      "risk": "low",
+      "fixed_version": "6.0.0",
+      "advisories": [
+        {
+          "id": "GHSA-q69g-4hcv-6jg4",
+          "summary": "@cyclonedx/cyclonedx-npm: Shell Injection via Unsanitized --workspace Argument on Windows",
+          "severity": "HIGH",
+          "cvss": null,
+          "aliases": [
+            "CVE-2026-71538"
+          ],
+          "fixed_versions": [
+            "6.0.0"
+          ],
+          "url": "https://github.com/CycloneDX/cyclonedx-node-npm/security/advisories/GHSA-q69g-4hcv-6jg4"
+        }
+      ],
+      "evidence": [],
+      "calls_advisory_function": false,
+      "fix_note": null
+    },
+    {
+      "rank": 19,
+      "package": "hbs",
+      "ecosystem": "npm",
+      "version": "4.2.0",
+      "version_source": "range_min",
+      "manifests": [
+        "package.json"
+      ],
+      "dev": false,
+      "severity": 4.0,
+      "severity_source": "cvss",
+      "usage": "unknown",
+      "usage_detail": "not imported, but named in a string at server.ts:165",
+      "score": 2.4,
+      "risk": "low",
+      "fixed_version": null,
+      "advisories": [
+        {
+          "id": "GHSA-7f5c-rpf4-86p8",
+          "summary": "hbs: Insertion of Sensitive Information into Externally-Accessible File or Directory and Exposure of Sensitive Information to an Unauthorized Actor",
+          "severity": "MODERATE",
+          "cvss": 4.0,
+          "aliases": [
+            "CVE-2021-32822"
+          ],
+          "fixed_versions": [],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-32822"
+        }
+      ],
+      "evidence": [
+        "server.ts:165: app.set('view engine', 'hbs')",
+        "server.ts:822: testApp.set('view engine', 'hbs')"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null
+    },
+    {
+      "rank": 20,
+      "package": "@angular/compiler",
+      "ecosystem": "npm",
+      "version": "22.0.1",
+      "version_source": "range_min",
+      "manifests": [
+        "frontend/package.json"
+      ],
+      "dev": false,
+      "severity": 5.5,
+      "severity_source": "label",
+      "usage": "not_imported",
+      "usage_detail": "no import found",
+      "score": 1.1,
+      "risk": "low",
+      "fixed_version": "22.1.0",
+      "advisories": [
+        {
+          "id": "GHSA-hh8m-fm6v-7cvg",
+          "summary": "Angular: Sanitization bypass via directive host bindings on concrete host elements in @angular/core and @angular/compiler",
+          "severity": "MODERATE",
+          "cvss": null,
+          "aliases": [
+            "CVE-2026-88057"
+          ],
+          "fixed_versions": [
+            "20.3.28",
+            "21.2.20",
+            "22.1.0"
+          ],
+          "url": "https://github.com/angular/angular/security/advisories/GHSA-hh8m-fm6v-7cvg"
+        }
+      ],
+      "evidence": [],
+      "calls_advisory_function": false,
+      "fix_note": null
+    }
+  ],
+  "other_updates": [
+    {
+      "package": "@ai-sdk/openai-compatible",
+      "ecosystem": "npm",
+      "version": "2.0.35",
+      "latest": "3.0.96",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@angular/animations",
+      "ecosystem": "npm",
+      "version": "22.0.1",
+      "latest": "22.3.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@angular/build",
+      "ecosystem": "npm",
+      "version": "22.0.1",
+      "latest": "22.3.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@angular/cdk",
+      "ecosystem": "npm",
+      "version": "22.0.1",
+      "latest": "22.3.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@angular/cli",
+      "ecosystem": "npm",
+      "version": "22.0.1",
+      "latest": "22.3.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@angular/compiler-cli",
+      "ecosystem": "npm",
+      "version": "22.0.1",
+      "latest": "22.3.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@angular/forms",
+      "ecosystem": "npm",
+      "version": "22.0.1",
+      "latest": "22.3.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@angular/language-service",
+      "ecosystem": "npm",
+      "version": "22.0.1",
+      "latest": "22.3.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@angular/material",
+      "ecosystem": "npm",
+      "version": "22.0.1",
+      "latest": "22.3.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@angular/platform-browser",
+      "ecosystem": "npm",
+      "version": "22.0.1",
+      "latest": "22.3.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@codemirror/lang-yaml",
+      "ecosystem": "npm",
+      "version": "6.1.2",
+      "latest": "6.1.3",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@codemirror/merge",
+      "ecosystem": "npm",
+      "version": "6.12.0",
+      "latest": "6.13.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@cyclonedx/cyclonedx-esbuild",
+      "ecosystem": "npm",
+      "version": "1.0.0",
+      "latest": "1.4.4",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@eslint/js",
+      "ecosystem": "npm",
+      "version": "9.33.0",
+      "latest": "10.0.1",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@fontsource/roboto",
+      "ecosystem": "npm",
+      "version": "5.2.9",
+      "latest": "5.3.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@fortawesome/fontawesome-svg-core",
+      "ecosystem": "npm",
+      "version": "1.2.30",
+      "latest": "7.3.1",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@fortawesome/free-brands-svg-icons",
+      "ecosystem": "npm",
+      "version": "5.14.0",
+      "latest": "7.3.1",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@fortawesome/free-regular-svg-icons",
+      "ecosystem": "npm",
+      "version": "5.14.0",
+      "latest": "7.3.1",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@fortawesome/free-solid-svg-icons",
+      "ecosystem": "npm",
+      "version": "5.14.0",
+      "latest": "7.3.1",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@ngx-translate/core",
+      "ecosystem": "npm",
+      "version": "17.0.0",
+      "latest": "18.1.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@ngx-translate/http-loader",
+      "ecosystem": "npm",
+      "version": "17.0.0",
+      "latest": "18.1.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@simplewebauthn/server",
+      "ecosystem": "npm",
+      "version": "14.0.3",
+      "latest": "14.1.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/config",
+      "ecosystem": "npm",
+      "version": "3.3.5",
+      "latest": "4.4.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/diff",
+      "ecosystem": "npm",
+      "version": "7.0.1",
+      "latest": "8.0.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/express",
+      "ecosystem": "npm",
+      "version": "4.17.25",
+      "latest": "5.0.6",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/express-jwt",
+      "ecosystem": "npm",
+      "version": "6.0.4",
+      "latest": "7.4.4",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/express-serve-static-core",
+      "ecosystem": "npm",
+      "version": "4.17.9",
+      "latest": "5.1.3",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@types/i18n",
+      "ecosystem": "npm",
+      "version": "0.12.0",
+      "latest": "0.13.12",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/js-yaml",
+      "ecosystem": "npm",
+      "version": "3.12.10",
+      "latest": "4.0.9",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/jsonwebtoken",
+      "ecosystem": "npm",
+      "version": "8.5.9",
+      "latest": "9.0.10",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/jws",
+      "ecosystem": "npm",
+      "version": "3.2.10",
+      "latest": "3.2.11",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/jwt-decode",
+      "ecosystem": "npm",
+      "version": "2.2.1",
+      "latest": "3.1.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@types/lodash",
+      "ecosystem": "npm",
+      "version": "4.17.14",
+      "latest": "4.17.28",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/morgan",
+      "ecosystem": "npm",
+      "version": "1.9.9",
+      "latest": "1.9.10",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/multer",
+      "ecosystem": "npm",
+      "version": "1.4.12",
+      "latest": "2.3.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/node",
+      "ecosystem": "npm",
+      "version": "26.0.1",
+      "latest": "26.6.11",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/pdfkit",
+      "ecosystem": "npm",
+      "version": "0.10.6",
+      "latest": "0.17.7",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/sanitize-html",
+      "ecosystem": "npm",
+      "version": "1.27.2",
+      "latest": "2.16.2",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/semver",
+      "ecosystem": "npm",
+      "version": "7.5.8",
+      "latest": "7.8.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/sequelize",
+      "ecosystem": "npm",
+      "version": "4.28.20",
+      "latest": "6.12.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/socket.io-client",
+      "ecosystem": "npm",
+      "version": "1.4.33",
+      "latest": "3.0.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@types/supertest",
+      "ecosystem": "npm",
+      "version": "7.2.0",
+      "latest": "7.2.1",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/swagger-ui-express",
+      "ecosystem": "npm",
+      "version": "4.1.6",
+      "latest": "4.1.8",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/unzipper",
+      "ecosystem": "npm",
+      "version": "0.10.10",
+      "latest": "0.10.11",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@vitest/coverage-v8",
+      "ecosystem": "npm",
+      "version": "4.1.2",
+      "latest": "5.1.2",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@wagmi/core",
+      "ecosystem": "npm",
+      "version": "0.5.8",
+      "latest": "3.6.9",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "ai",
+      "ecosystem": "npm",
+      "version": "6.0.116",
+      "latest": "7.0.184",
+      "manifest": "package.json"
+    },
+    {
+      "package": "angular-eslint",
+      "ecosystem": "npm",
+      "version": "22.0.0",
+      "latest": "22.8.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "angularx-qrcode",
+      "ecosystem": "npm",
+      "version": "21.0.5",
+      "latest": "22.0.1",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "beercss",
+      "ecosystem": "npm",
+      "version": "4.0.19",
+      "latest": "5.0.3",
+      "manifest": "package.json"
+    },
+    {
+      "package": "canvas-confetti",
+      "ecosystem": "npm",
+      "version": "1.9.3",
+      "latest": "1.9.4",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "concurrently",
+      "ecosystem": "npm",
+      "version": "5.3.0",
+      "latest": "10.0.7",
+      "manifest": "package.json"
+    },
+    {
+      "package": "config",
+      "ecosystem": "npm",
+      "version": "3.3.12",
+      "latest": "5.0.1",
+      "manifest": "package.json"
+    },
+    {
+      "package": "cors",
+      "ecosystem": "npm",
+      "version": "2.8.5",
+      "latest": "2.8.6",
+      "manifest": "package.json"
+    },
+    {
+      "package": "errorhandler",
+      "ecosystem": "npm",
+      "version": "1.5.1",
+      "latest": "1.5.2",
+      "manifest": "package.json"
+    },
+    {
+      "package": "eslint",
+      "ecosystem": "npm",
+      "version": "9.33.0",
+      "latest": "10.16.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "eslint",
+      "ecosystem": "npm",
+      "version": "9.39.4",
+      "latest": "10.16.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "ethers",
+      "ecosystem": "npm",
+      "version": "5.7.2",
+      "latest": "6.17.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "ethers",
+      "ecosystem": "npm",
+      "version": "6.16.0",
+      "latest": "6.17.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "express",
+      "ecosystem": "npm",
+      "version": "4.22.1",
+      "latest": "5.3.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "express-ipfilter",
+      "ecosystem": "npm",
+      "version": "1.3.2",
+      "latest": "1.4.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "express-rate-limit",
+      "ecosystem": "npm",
+      "version": "7.5.1",
+      "latest": "8.7.5",
+      "manifest": "package.json"
+    },
+    {
+      "package": "express-robots-txt",
+      "ecosystem": "npm",
+      "version": "0.5.0",
+      "latest": "1.0.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "flag-icons",
+      "ecosystem": "npm",
+      "version": "6.9.2",
+      "latest": "7.6.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "globals",
+      "ecosystem": "npm",
+      "version": "17.4.0",
+      "latest": "17.14.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "helmet",
+      "ecosystem": "npm",
+      "version": "4.6.0",
+      "latest": "8.3.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "html-entities",
+      "ecosystem": "npm",
+      "version": "1.4.0",
+      "latest": "2.6.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "i18n",
+      "ecosystem": "npm",
+      "version": "0.11.1",
+      "latest": "0.15.4",
+      "manifest": "package.json"
+    },
+    {
+      "package": "jsdom",
+      "ecosystem": "npm",
+      "version": "29.0.1",
+      "latest": "31.0.1",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "libxml2-wasm",
+      "ecosystem": "npm",
+      "version": "0.7.1",
+      "latest": "0.7.2",
+      "manifest": "package.json"
+    },
+    {
+      "package": "neostandard",
+      "ecosystem": "npm",
+      "version": "0.13.0",
+      "latest": "0.14.1",
+      "manifest": "package.json"
+    },
+    {
+      "package": "ng2-file-upload",
+      "ecosystem": "npm",
+      "version": "10.0.0",
+      "latest": "12.0.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "ngy-cookie",
+      "ecosystem": "npm",
+      "version": "6.0.0",
+      "latest": "6.0.1000",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "nyc",
+      "ecosystem": "npm",
+      "version": "15.1.0",
+      "latest": "18.0.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "otplib",
+      "ecosystem": "npm",
+      "version": "13.4.0",
+      "latest": "13.6.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "pdfkit",
+      "ecosystem": "npm",
+      "version": "0.11.0",
+      "latest": "0.21.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "proxy-agent",
+      "ecosystem": "npm",
+      "version": "8.0.2",
+      "latest": "8.0.3",
+      "manifest": "package.json"
+    },
+    {
+      "package": "pug",
+      "ecosystem": "npm",
+      "version": "3.0.3",
+      "latest": "3.0.4",
+      "manifest": "package.json"
+    },
+    {
+      "package": "sanitize-filename",
+      "ecosystem": "npm",
+      "version": "1.6.3",
+      "latest": "1.6.5",
+      "manifest": "package.json"
+    },
+    {
+      "package": "sass",
+      "ecosystem": "npm",
+      "version": "1.86.3",
+      "latest": "1.108.2",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "semver",
+      "ecosystem": "npm",
+      "version": "7.6.3",
+      "latest": "7.8.6",
+      "manifest": "package.json"
+    },
+    {
+      "package": "serve-index",
+      "ecosystem": "npm",
+      "version": "1.9.1",
+      "latest": "1.9.2",
+      "manifest": "package.json"
+    },
+    {
+      "package": "snarkdown",
+      "ecosystem": "npm",
+      "version": "1.2.2",
+      "latest": "2.0.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "sqlite3",
+      "ecosystem": "npm",
+      "version": "5.1.7",
+      "latest": "6.0.1",
+      "manifest": "package.json"
+    },
+    {
+      "package": "stylelint",
+      "ecosystem": "npm",
+      "version": "16.10.0",
+      "latest": "18.1.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "stylelint-config-sass-guidelines",
+      "ecosystem": "npm",
+      "version": "12.1.0",
+      "latest": "13.0.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "stylelint-scss",
+      "ecosystem": "npm",
+      "version": "6.0.0",
+      "latest": "7.5.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "supertest",
+      "ecosystem": "npm",
+      "version": "7.2.2",
+      "latest": "7.3.2",
+      "manifest": "package.json"
+    },
+    {
+      "package": "tslib",
+      "ecosystem": "npm",
+      "version": "2.5.0",
+      "latest": "2.9.1",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "tsx",
+      "ecosystem": "npm",
+      "version": "4.21.0",
+      "latest": "4.23.15",
+      "manifest": "package.json"
+    },
+    {
+      "package": "typescript",
+      "ecosystem": "npm",
+      "version": "6.0.3",
+      "latest": "7.0.2",
+      "manifest": "package.json"
+    },
+    {
+      "package": "typescript-eslint",
+      "ecosystem": "npm",
+      "version": "8.42.0",
+      "latest": "8.74.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "typescript-eslint",
+      "ecosystem": "npm",
+      "version": "8.57.1",
+      "latest": "8.74.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "unzipper",
+      "ecosystem": "npm",
+      "version": "0.12.3",
+      "latest": "0.12.5",
+      "manifest": "package.json"
+    },
+    {
+      "package": "winston",
+      "ecosystem": "npm",
+      "version": "3.16.0",
+      "latest": "3.19.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "zone.js",
+      "ecosystem": "npm",
+      "version": "0.15.0",
+      "latest": "0.16.3",
+      "manifest": "frontend/package.json"
+    }
+  ],
+  "unchecked": []
+}
