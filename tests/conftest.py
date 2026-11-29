@@ -96,7 +96,7 @@ def fake_osv(monkeypatch):
 @pytest.fixture(autouse=True)
 def _clear_scan_caches():
     for c in (reachability._PY_CACHE, reachability._TOOLING_CACHE, reachability._FILES_CACHE,
-              reachability._MANIFESTS_CACHE):
+              reachability._MANIFESTS_CACHE, reachability._PARENT_CACHE):
         c.clear()
 
 

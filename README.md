@@ -45,13 +45,18 @@ The API key is read from the `ANTHROPIC_API_KEY` environment variable only
 
 ## How it ranks
 
-`score = severity x usage weight x dev factor`, highest first.
+`score = severity x usage weight x transitive factor x dev factor`, highest first.
 
 - **Severity** (0-10): the highest CVSS v3 base score among the package's OSV advisories,
   computed from the vector. If an advisory has no v3 vector, its label stands in:
   CRITICAL 9.5, HIGH 8.0, MODERATE 5.5, LOW 2.0, none at all 5.0.
 - **Usage weight**: imported 1.0, unknown 0.6, imported only by tests 0.4, not imported 0.2.
-- **Dev factor**: 0.5 for `devDependencies` and files like `requirements-dev.txt`.
+- **Transitive factor**: 0.5 for a package that only a lockfile installs. Your code can't import
+  it, so it borrows the usage of the direct dependency that pulls it in, at half weight (a used
+  transitive critical, 9.8 x 0.5 = 4.9, still ranks above an unused direct one, 9.8 x 0.2 = 1.96).
+  If your code imports it anyway, it counts in full.
+- **Dev factor**: 0.5 for `devDependencies`, files like `requirements-dev.txt`, and transitive
+  packages that only dev dependencies install.
 - **Ties** go to packages whose app code calls a function the advisory names ("Calls it?"),
   then to higher severity, then by name.
 - **Risk** comes from the score: 9+ critical, 7+ high, 4+ medium, else low.
@@ -85,21 +90,27 @@ If that call fails, you get the same report without notes.
     - an `@types/` package, or the folder has no source files in that language.
   - `not_imported`: none of the above. Often it can simply be removed.
 
-See [RESULTS.md](RESULTS.md) for runs on pygoat, NodeGoat and DefectDojo, and the false positives they turned up.
+See [RESULTS.md](RESULTS.md) for runs on juice-shop, pygoat, NodeGoat and DefectDojo (with and without lockfiles), and the false positives they turned up.
 
 It's a static scan, not a call graph: it doesn't follow calls across files or into other packages.
 
 ## Limits
 
-- **No lockfiles yet.** A range like `^4.17.15` or `>=2.0` is checked at the lowest version
-  it allows (marked `~`), the worst case the manifest permits. The installed version may be newer.
-  Specs with no lower bound (`*`, `<3`, git or file links) aren't checked and are counted in the output.
+- **Lockfiles**: `package-lock.json` v2/v3 next to a `package.json` gives exact installed
+  versions ("From: lockfile") and adds the transitive npm packages it installs ("Dep: via express").
+  For Python, `poetry.lock` or a fully pinned requirements file in the same folder gives exact
+  versions. Other formats (`yarn.lock`, `pnpm-lock.yaml`, `uv.lock`, package-lock v1) aren't read.
+- **Without a lockfile**, a range like `^4.17.15` or `>=2.0` is checked at the lowest version it
+  allows ("From: range floor"), the worst case the manifest permits. The installed version may be
+  newer. Specs with no lower bound (`*`, `<3`, git or file links) aren't checked and are counted
+  in the output.
+- **Transitive Python packages** aren't listed (only npm lockfiles add them).
 - **npm and PyPI only.**
 - **Read-only.** It never edits manifests or opens PRs.
 
 ## Next steps
 
-1. Lockfiles (`package-lock.json`, `poetry.lock`, `uv.lock`) for exact installed versions.
+1. More lockfiles (`yarn.lock`, `pnpm-lock.yaml`, `uv.lock`) and transitive Python packages.
 2. Deeper reachability: follow calls across files and into transitive dependencies.
 3. More ecosystems (Go, Maven, Cargo).
 4. GitHub Dependabot alerts as an input, and upgrade PRs for the top findings.

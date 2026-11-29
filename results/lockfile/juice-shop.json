@@ -1,0 +1,3773 @@
+{
+  "meta": {
+    "root": "juice-shop",
+    "manifests": 2,
+    "dependencies": 1878,
+    "checked": 1878,
+    "unchecked": 0,
+    "advisories_checked": true,
+    "fix_notes_by": null,
+    "notes_error": null
+  },
+  "summary": "45 vulnerable packages (13 direct, 32 transitive): 11 direct imported by your code, 2 unknown, 0 not imported. 19 of the transitive ones come in through a package your code imports.",
+  "findings": [
+    {
+      "rank": 1,
+      "package": "jsonwebtoken",
+      "ecosystem": "npm",
+      "version": "0.4.0",
+      "version_source": "lockfile",
+      "manifests": [
+        "package.json"
+      ],
+      "dev": false,
+      "severity": 9.5,
+      "severity_source": "label",
+      "usage": "imported",
+      "usage_detail": "4 files",
+      "score": 9.5,
+      "risk": "critical",
+      "fixed_version": "9.0.0",
+      "advisories": [
+        {
+          "id": "GHSA-8cf7-32gw-wr33",
+          "summary": "jsonwebtoken unrestricted key type could lead to legacy keys usage ",
+          "severity": "HIGH",
+          "cvss": 8.1,
+          "aliases": [
+            "CVE-2022-23539"
+          ],
+          "fixed_versions": [
+            "9.0.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-23539"
+        },
+        {
+          "id": "GHSA-c7hr-j4mj-j2w6",
+          "summary": "Verification Bypass in jsonwebtoken",
+          "severity": "CRITICAL",
+          "cvss": null,
+          "aliases": [
+            "CVE-2015-9235"
+          ],
+          "fixed_versions": [
+            "4.2.2"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2015-9235"
+        },
+        {
+          "id": "GHSA-hjrf-2m68-5959",
+          "summary": "jsonwebtoken's insecure implementation of key retrieval function could lead to Forgeable Public/Private Tokens from RSA to HMAC",
+          "severity": "MODERATE",
+          "cvss": 5.0,
+          "aliases": [
+            "CVE-2022-23541"
+          ],
+          "fixed_versions": [
+            "9.0.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-23541"
+        },
+        {
+          "id": "GHSA-qwph-4952-7xr6",
+          "summary": "jsonwebtoken vulnerable to signature validation bypass due to insecure default algorithm in jwt.verify()",
+          "severity": "MODERATE",
+          "cvss": 6.4,
+          "aliases": [
+            "CVE-2022-23540"
+          ],
+          "fixed_versions": [
+            "9.0.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-23540"
+        }
+      ],
+      "evidence": [
+        "lib/insecurity.ts:54: export const authorize = (user = {}) => jwt.sign(user, privateKey, { expiresIn: '6h', algorithm: 'RS256' })",
+        "lib/insecurity.ts:189: jwt.verify(token, publicKey, (err: Error | null, decoded: any) => {",
+        "routes/passkey.ts:46: return jwt.sign({ ...payload, exp: Math.round(Date.now() / 1000) + ceremonyTokenLifetime }, ceremonySecret, { algorithm: 'HS256' })"
+      ],
+      "calls_advisory_function": true,
+      "fix_note": null,
+      "dependency": "direct",
+      "via": []
+    },
+    {
+      "rank": 2,
+      "package": "marsdb",
+      "ecosystem": "npm",
+      "version": "0.6.11",
+      "version_source": "lockfile",
+      "manifests": [
+        "package.json"
+      ],
+      "dev": false,
+      "severity": 9.5,
+      "severity_source": "label",
+      "usage": "imported",
+      "usage_detail": "1 file",
+      "score": 9.5,
+      "risk": "critical",
+      "fixed_version": null,
+      "advisories": [
+        {
+          "id": "GHSA-5mrr-rgp6-x4gr",
+          "summary": "Command Injection in marsdb",
+          "severity": "CRITICAL",
+          "cvss": null,
+          "aliases": [],
+          "fixed_versions": [],
+          "url": "https://github.com/bkimminich/juice-shop/issues/1173"
+        }
+      ],
+      "evidence": [
+        "data/mongodb.ts:9: export const reviewsCollection = new MarsDB.Collection('posts')",
+        "data/mongodb.ts:10: export const ordersCollection = new MarsDB.Collection('orders')",
+        "data/mongodb.ts:7: import * as MarsDB from 'marsdb'"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "direct",
+      "via": []
+    },
+    {
+      "rank": 3,
+      "package": "jws",
+      "ecosystem": "npm",
+      "version": "0.2.6",
+      "version_source": "lockfile",
+      "manifests": [
+        "package-lock.json"
+      ],
+      "dev": false,
+      "severity": 8.7,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "3 files (imported directly, though only installed as jsonwebtoken > jws)",
+      "score": 8.7,
+      "risk": "high",
+      "fixed_version": "3.2.3",
+      "advisories": [
+        {
+          "id": "GHSA-869p-cjfg-cm3x",
+          "summary": "auth0/node-jws Improperly Verifies HMAC Signature",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2025-65945"
+          ],
+          "fixed_versions": [
+            "3.2.3",
+            "4.0.1"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-65945"
+        },
+        {
+          "id": "GHSA-gjcw-v447-2w7q",
+          "summary": "Forgeable Public/Private Tokens in jws",
+          "severity": "HIGH",
+          "cvss": 8.7,
+          "aliases": [
+            "CVE-2016-1000223"
+          ],
+          "fixed_versions": [
+            "3.0.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2016-1000223"
+        }
+      ],
+      "evidence": [
+        "lib/insecurity.ts:189: jwt.verify(token, publicKey, (err: Error | null, decoded: any) => {",
+        "routes/passkey.ts:53: jwt.verify(token, ceremonySecret, (err: unknown, decoded: any) => { if (!err) payload = decoded })",
+        "routes/verify.ts:125: jwt.verify(token, security.publicKey, (err: jwt.VerifyErrors | null) => {"
+      ],
+      "calls_advisory_function": true,
+      "fix_note": null,
+      "dependency": "transitive",
+      "via": [
+        "jsonwebtoken"
+      ]
+    },
+    {
+      "rank": 4,
+      "package": "express-jwt",
+      "ecosystem": "npm",
+      "version": "0.1.3",
+      "version_source": "lockfile",
+      "manifests": [
+        "package.json"
+      ],
+      "dev": false,
+      "severity": 7.7,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "1 file",
+      "score": 7.7,
+      "risk": "high",
+      "fixed_version": "6.0.0",
+      "advisories": [
+        {
+          "id": "GHSA-6g6m-m6h5-w9gf",
+          "summary": "Authorization bypass in express-jwt",
+          "severity": "HIGH",
+          "cvss": 7.7,
+          "aliases": [
+            "CVE-2020-15084"
+          ],
+          "fixed_versions": [
+            "6.0.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2020-15084"
+        }
+      ],
+      "evidence": [
+        "lib/insecurity.ts:52: export const isAuthorized = () => expressJwt(({ secret: publicKey }) as any)",
+        "lib/insecurity.ts:53: export const denyAll = () => expressJwt({ secret: '' + Math.random() } as any)",
+        "lib/insecurity.ts:10: import expressJwt from 'express-jwt'"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "direct",
+      "via": []
+    },
+    {
+      "rank": 5,
+      "package": "js-yaml",
+      "ecosystem": "npm",
+      "version": "3.15.0",
+      "version_source": "lockfile",
+      "manifests": [
+        "package.json"
+      ],
+      "dev": false,
+      "severity": 7.5,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "7 files",
+      "score": 7.5,
+      "risk": "high",
+      "fixed_version": "3.15.2",
+      "advisories": [
+        {
+          "id": "GHSA-2883-xcg3-v3hh",
+          "summary": "js-yaml: maxTotalMergeKeys does not limit CPU use for empty merge sources",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2026-84375"
+          ],
+          "fixed_versions": [
+            "3.15.2",
+            "4.3.2"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-84375"
+        },
+        {
+          "id": "GHSA-5p4m-2wfm-xmqj",
+          "summary": "JS-YAML: Quadratic CPU consumption in !!omap resolution (3.x and 4.x) \u2014 CVE-2026-59870 fix not backported",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [],
+          "fixed_versions": [
+            "3.15.1",
+            "4.3.1"
+          ],
+          "url": "https://github.com/nodeca/js-yaml/security/advisories/GHSA-5p4m-2wfm-xmqj"
+        }
+      ],
+      "evidence": [
+        "lib/scripts/lintConfig.ts:22: configuration = yaml.load(await readFile(file, 'utf8'))",
+        "routes/fileUpload.ts:114: const yamlString = vm.runInContext('JSON.stringify(yaml.load(data))', sandbox, { timeout: 2000 })",
+        "routes/vulnCodeFixes.ts:83: const codingChallengeInfos = yaml.load(fs.readFileSync('./data/static/codefixes/' + key + '.info.yml', 'utf8'))"
+      ],
+      "calls_advisory_function": true,
+      "fix_note": null,
+      "dependency": "direct",
+      "via": []
+    },
+    {
+      "rank": 6,
+      "package": "compression",
+      "ecosystem": "npm",
+      "version": "1.8.1",
+      "version_source": "lockfile",
+      "manifests": [
+        "package.json"
+      ],
+      "dev": false,
+      "severity": 7.5,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "1 file",
+      "score": 7.5,
+      "risk": "high",
+      "fixed_version": "1.8.2",
+      "advisories": [
+        {
+          "id": "GHSA-vc2v-76pw-4v95",
+          "summary": "compression vulnerable to Denial of Service via memory leak on premature response close",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2026-87776"
+          ],
+          "fixed_versions": [
+            "1.8.2"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-87776"
+        }
+      ],
+      "evidence": [
+        "server.ts:180: app.use(compression())",
+        "server.ts:20: import compression from 'compression'"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "direct",
+      "via": []
+    },
+    {
+      "rank": 7,
+      "package": "multer",
+      "ecosystem": "npm",
+      "version": "2.4.0",
+      "version_source": "lockfile",
+      "manifests": [
+        "package.json"
+      ],
+      "dev": false,
+      "severity": 7.5,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "1 file",
+      "score": 7.5,
+      "risk": "high",
+      "fixed_version": "2.5.0",
+      "advisories": [
+        {
+          "id": "GHSA-q7qp-rjg7-q26m",
+          "summary": "multer vulnerable to Denial of Service via a pending asynchronous fileFilter after request teardown",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2026-113872"
+          ],
+          "fixed_versions": [
+            "2.5.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-113872"
+        }
+      ],
+      "evidence": [
+        "server.ts:732: const uploadToMemory = multer({ storage: multer.memoryStorage(), limits: { fileSize: 200000 } })",
+        "server.ts:738: const uploadToDisk = multer({",
+        "server.ts:739: storage: multer.diskStorage({"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "direct",
+      "via": []
+    },
+    {
+      "rank": 8,
+      "package": "sanitize-html",
+      "ecosystem": "npm",
+      "version": "1.4.2",
+      "version_source": "lockfile",
+      "manifests": [
+        "package.json"
+      ],
+      "dev": false,
+      "severity": 7.5,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "2 files",
+      "score": 7.5,
+      "risk": "high",
+      "fixed_version": "2.18.0",
+      "advisories": [
+        {
+          "id": "GHSA-3j7m-hmh3-9jmp",
+          "summary": "Cross-Site Scripting in sanitize-html",
+          "severity": "MODERATE",
+          "cvss": 6.1,
+          "aliases": [
+            "CVE-2016-1000237"
+          ],
+          "fixed_versions": [
+            "1.4.3"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2016-1000237"
+        },
+        {
+          "id": "GHSA-cgfm-xwp7-2cvr",
+          "summary": "Sanitize-html Vulnerable To REDoS Attacks",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2022-25887"
+          ],
+          "fixed_versions": [
+            "2.7.1"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-25887"
+        },
+        {
+          "id": "GHSA-cv27-6wvh-8x7j",
+          "summary": "ApostropheCMS: Incomplete CVE-2026-53606: `meta http-equiv=refresh` `content` still ships `javascript:` / `data:` URLs",
+          "severity": "MODERATE",
+          "cvss": 5.4,
+          "aliases": [
+            "CVE-2026-113661"
+          ],
+          "fixed_versions": [
+            "2.18.0"
+          ],
+          "url": "https://github.com/apostrophecms/apostrophe/security/advisories/GHSA-cv27-6wvh-8x7j"
+        },
+        {
+          "id": "GHSA-jxwj-j7wr-gfrw",
+          "summary": "ApostropheCMS: Mutation-XSS / allowedTags bypass via literal `</textarea/>` solidus close",
+          "severity": "MODERATE",
+          "cvss": 6.1,
+          "aliases": [
+            "CVE-2026-63670"
+          ],
+          "fixed_versions": [
+            "2.17.6"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-63670"
+        },
+        {
+          "id": "GHSA-mjxr-4v3x-q3m4",
+          "summary": "Improper Input Validation in sanitize-html",
+          "severity": "MODERATE",
+          "cvss": 5.3,
+          "aliases": [
+            "CVE-2021-26540"
+          ],
+          "fixed_versions": [
+            "2.3.2"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-26540"
+        },
+        {
+          "id": "GHSA-qhxp-v273-g94h",
+          "summary": "sanitize-html is vulnerable to XSS through incomprehensive sanitization",
+          "severity": "MODERATE",
+          "cvss": 6.1,
+          "aliases": [
+            "CVE-2019-25225"
+          ],
+          "fixed_versions": [
+            "2.0.0-beta"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2019-25225"
+        },
+        {
+          "id": "GHSA-rjqq-98f6-6j3r",
+          "summary": "Improper Input Validation in sanitize-html",
+          "severity": "MODERATE",
+          "cvss": 5.3,
+          "aliases": [
+            "CVE-2021-26539"
+          ],
+          "fixed_versions": [
+            "2.3.1"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-26539"
+        },
+        {
+          "id": "GHSA-rm97-x556-q36h",
+          "summary": "sanitize-html Information Exposure vulnerability",
+          "severity": "MODERATE",
+          "cvss": 5.3,
+          "aliases": [
+            "CVE-2024-21501"
+          ],
+          "fixed_versions": [
+            "2.12.1"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-21501"
+        },
+        {
+          "id": "GHSA-x3q4-9hxx-gx8m",
+          "summary": "ApostropheCMS sanitize-html: nonTextTags discard region ends early on an implied close, letting <noscript> content render",
+          "severity": "MODERATE",
+          "cvss": null,
+          "aliases": [
+            "CVE-2026-113654"
+          ],
+          "fixed_versions": [
+            "2.18.0"
+          ],
+          "url": "https://github.com/apostrophecms/apostrophe/security/advisories/GHSA-x3q4-9hxx-gx8m"
+        },
+        {
+          "id": "GHSA-xc6g-ggrc-qq4r",
+          "summary": "Cross-Site Scripting in sanitize-html",
+          "severity": "MODERATE",
+          "cvss": null,
+          "aliases": [
+            "CVE-2017-16016"
+          ],
+          "fixed_versions": [
+            "1.11.4"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2017-16016"
+        }
+      ],
+      "evidence": [
+        "lib/challengeUtils.ts:65: challenge: challenge.name + ' (' + entities.decode(sanitizeHtml(challenge.description, { allowedTags: [], allowedAttributes: {} })) + ')',",
+        "lib/insecurity.ts:58: export const sanitizeHtml = (html: string) => sanitizeHtmlLib(html)",
+        "lib/challengeUtils.ts:5: import sanitizeHtml from 'sanitize-html'"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "direct",
+      "via": []
+    },
+    {
+      "rank": 9,
+      "package": "zod",
+      "ecosystem": "npm",
+      "version": "4.4.3",
+      "version_source": "lockfile",
+      "manifests": [
+        "package.json"
+      ],
+      "dev": false,
+      "severity": 7.5,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "2 files",
+      "score": 7.5,
+      "risk": "high",
+      "fixed_version": "4.6.6",
+      "advisories": [
+        {
+          "id": "GHSA-mrhx-c7xc-m3w5",
+          "summary": "Zod can exhaust memory while validating oversized constrained collections",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2023-54404"
+          ],
+          "fixed_versions": [
+            "4.6.6"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-54404"
+        }
+      ],
+      "evidence": [
+        "lib/config.schema.ts:11: const ChatBotSchema = z.object({",
+        "lib/config.schema.ts:12: name: z.string(),",
+        "lib/config.schema.ts:13: avatar: z.string(),"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "direct",
+      "via": []
+    },
+    {
+      "rank": 10,
+      "package": "notevil",
+      "ecosystem": "npm",
+      "version": "1.3.3",
+      "version_source": "lockfile",
+      "manifests": [
+        "package.json"
+      ],
+      "dev": false,
+      "severity": 6.5,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "1 file",
+      "score": 6.5,
+      "risk": "medium",
+      "fixed_version": null,
+      "advisories": [
+        {
+          "id": "GHSA-8g4m-cjm2-96wq",
+          "summary": "Sandbox escape in notevil and argencoders-notevil",
+          "severity": "MODERATE",
+          "cvss": 6.5,
+          "aliases": [
+            "CVE-2021-23771"
+          ],
+          "fixed_versions": [],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-23771"
+        }
+      ],
+      "evidence": [
+        "routes/b2bOrder.ts:23: vm.runInContext('safeEval(orderLinesData)', sandbox, { timeout: 2000 })",
+        "routes/b2bOrder.ts:9: import { eval as safeEval } from 'notevil'"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "direct",
+      "via": []
+    },
+    {
+      "rank": 11,
+      "package": "file-type",
+      "ecosystem": "npm",
+      "version": "16.5.4",
+      "version_source": "lockfile",
+      "manifests": [
+        "package.json"
+      ],
+      "dev": false,
+      "severity": 5.3,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "1 file",
+      "score": 5.3,
+      "risk": "medium",
+      "fixed_version": "21.3.1",
+      "advisories": [
+        {
+          "id": "GHSA-5v7r-6r5c-r473",
+          "summary": "file-type affected by infinite loop in ASF parser on malformed input with zero-size sub-header",
+          "severity": "MODERATE",
+          "cvss": 5.3,
+          "aliases": [
+            "CVE-2026-31808"
+          ],
+          "fixed_versions": [
+            "21.3.1"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-31808"
+        }
+      ],
+      "evidence": [
+        "routes/profileImageFileUpload.ts:23: const uploadedFileType = await fileType.fromBuffer(buffer)",
+        "routes/profileImageFileUpload.ts:8: import fileType from 'file-type'"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "direct",
+      "via": []
+    },
+    {
+      "rank": 12,
+      "package": "morgan",
+      "ecosystem": "npm",
+      "version": "1.11.0",
+      "version_source": "lockfile",
+      "manifests": [
+        "package.json"
+      ],
+      "dev": false,
+      "severity": 5.3,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "1 file",
+      "score": 5.3,
+      "risk": "medium",
+      "fixed_version": "1.12.1",
+      "advisories": [
+        {
+          "id": "GHSA-9f6g-j8ch-79g4",
+          "summary": "morgan vulnerable to Log Injection via unescaped double quote in quoted log fields",
+          "severity": "MODERATE",
+          "cvss": 5.3,
+          "aliases": [
+            "CVE-2026-87859"
+          ],
+          "fixed_versions": [
+            "1.12.1"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-87859"
+        },
+        {
+          "id": "GHSA-jxfw-x594-9x9m",
+          "summary": "morgan vulnerable to Log Forging via unescaped Unicode line separators",
+          "severity": "MODERATE",
+          "cvss": 5.3,
+          "aliases": [
+            "CVE-2026-15603"
+          ],
+          "fixed_versions": [
+            "1.12.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-15603"
+        }
+      ],
+      "evidence": [
+        "server.ts:368: app.use(morgan('combined', { stream: accessLogStream }))",
+        "server.ts:10: import morgan from 'morgan'"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "direct",
+      "via": []
+    },
+    {
+      "rank": 13,
+      "package": "jsonwebtoken",
+      "ecosystem": "npm",
+      "version": "0.1.0",
+      "version_source": "lockfile",
+      "manifests": [
+        "package-lock.json"
+      ],
+      "dev": false,
+      "severity": 9.5,
+      "severity_source": "label",
+      "usage": "imported",
+      "usage_detail": "via express-jwt > jsonwebtoken; express-jwt imported (1 file)",
+      "score": 4.75,
+      "risk": "medium",
+      "fixed_version": "9.0.0",
+      "advisories": [
+        {
+          "id": "GHSA-8cf7-32gw-wr33",
+          "summary": "jsonwebtoken unrestricted key type could lead to legacy keys usage ",
+          "severity": "HIGH",
+          "cvss": 8.1,
+          "aliases": [
+            "CVE-2022-23539"
+          ],
+          "fixed_versions": [
+            "9.0.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-23539"
+        },
+        {
+          "id": "GHSA-c7hr-j4mj-j2w6",
+          "summary": "Verification Bypass in jsonwebtoken",
+          "severity": "CRITICAL",
+          "cvss": null,
+          "aliases": [
+            "CVE-2015-9235"
+          ],
+          "fixed_versions": [
+            "4.2.2"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2015-9235"
+        },
+        {
+          "id": "GHSA-hjrf-2m68-5959",
+          "summary": "jsonwebtoken's insecure implementation of key retrieval function could lead to Forgeable Public/Private Tokens from RSA to HMAC",
+          "severity": "MODERATE",
+          "cvss": 5.0,
+          "aliases": [
+            "CVE-2022-23541"
+          ],
+          "fixed_versions": [
+            "9.0.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-23541"
+        },
+        {
+          "id": "GHSA-qwph-4952-7xr6",
+          "summary": "jsonwebtoken vulnerable to signature validation bypass due to insecure default algorithm in jwt.verify()",
+          "severity": "MODERATE",
+          "cvss": 6.4,
+          "aliases": [
+            "CVE-2022-23540"
+          ],
+          "fixed_versions": [
+            "9.0.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-23540"
+        }
+      ],
+      "evidence": [
+        "lib/insecurity.ts:52: export const isAuthorized = () => expressJwt(({ secret: publicKey }) as any)",
+        "lib/insecurity.ts:53: export const denyAll = () => expressJwt({ secret: '' + Math.random() } as any)",
+        "lib/insecurity.ts:10: import expressJwt from 'express-jwt'"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "transitive",
+      "via": [
+        "express-jwt"
+      ]
+    },
+    {
+      "rank": 14,
+      "package": "crypto-js",
+      "ecosystem": "npm",
+      "version": "3.3.0",
+      "version_source": "lockfile",
+      "manifests": [
+        "package-lock.json"
+      ],
+      "dev": false,
+      "severity": 9.1,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "via pdfkit > crypto-js; pdfkit imported (1 file)",
+      "score": 4.55,
+      "risk": "medium",
+      "fixed_version": "4.2.0",
+      "advisories": [
+        {
+          "id": "GHSA-rg76-677x-56q9",
+          "summary": "crypto-js: Insufficient Entropy in Cryptographic Secret Generation via Vulnerable CryptoJS Dependency Chain",
+          "severity": "CRITICAL",
+          "cvss": 9.0,
+          "aliases": [
+            "CVE-2026-71851"
+          ],
+          "fixed_versions": [
+            "4.0.0"
+          ],
+          "url": "https://github.com/brix/crypto-js/security/advisories/GHSA-rg76-677x-56q9"
+        },
+        {
+          "id": "GHSA-xwcq-pm8m-c4vf",
+          "summary": "crypto-js PBKDF2 1,000 times weaker than specified in 1993 and 1.3M times weaker than current standard",
+          "severity": "CRITICAL",
+          "cvss": 9.1,
+          "aliases": [
+            "CVE-2023-46233"
+          ],
+          "fixed_versions": [
+            "4.2.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-46233"
+        }
+      ],
+      "evidence": [
+        "routes/order.ts:43: const doc = new PDFDocument()",
+        "routes/order.ts:42: const { default: PDFDocument } = await import('pdfkit')"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "transitive",
+      "via": [
+        "pdfkit"
+      ]
+    },
+    {
+      "rank": 15,
+      "package": "lodash",
+      "ecosystem": "npm",
+      "version": "2.4.2",
+      "version_source": "lockfile",
+      "manifests": [
+        "package-lock.json"
+      ],
+      "dev": false,
+      "severity": 9.1,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "via sanitize-html > lodash; sanitize-html imported (2 files)",
+      "score": 4.55,
+      "risk": "medium",
+      "fixed_version": "4.17.21",
+      "advisories": [
+        {
+          "id": "GHSA-35jh-r3h4-6jhm",
+          "summary": "Command Injection in lodash",
+          "severity": "HIGH",
+          "cvss": 7.2,
+          "aliases": [
+            "CVE-2021-23337"
+          ],
+          "fixed_versions": [
+            "4.17.21"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-23337"
+        },
+        {
+          "id": "GHSA-4xc9-xhrj-v574",
+          "summary": "Prototype Pollution in lodash",
+          "severity": "HIGH",
+          "cvss": null,
+          "aliases": [
+            "CVE-2018-16487"
+          ],
+          "fixed_versions": [
+            "4.17.11"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2018-16487"
+        },
+        {
+          "id": "GHSA-fvqr-27wr-82fm",
+          "summary": "Prototype Pollution in lodash",
+          "severity": "MODERATE",
+          "cvss": 6.5,
+          "aliases": [
+            "CVE-2018-3721"
+          ],
+          "fixed_versions": [
+            "4.17.5"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2018-3721"
+        },
+        {
+          "id": "GHSA-jf85-cpcp-j695",
+          "summary": "Prototype Pollution in lodash",
+          "severity": "CRITICAL",
+          "cvss": 9.1,
+          "aliases": [
+            "CVE-2019-10744",
+            "SNYK-JS-LODASH-450202"
+          ],
+          "fixed_versions": [
+            "4.17.12"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2019-10744"
+        }
+      ],
+      "evidence": [
+        "lib/challengeUtils.ts:65: challenge: challenge.name + ' (' + entities.decode(sanitizeHtml(challenge.description, { allowedTags: [], allowedAttributes: {} })) + ')',",
+        "lib/insecurity.ts:58: export const sanitizeHtml = (html: string) => sanitizeHtmlLib(html)",
+        "lib/challengeUtils.ts:5: import sanitizeHtml from 'sanitize-html'"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "transitive",
+      "via": [
+        "sanitize-html"
+      ]
+    },
+    {
+      "rank": 16,
+      "package": "proxy-addr",
+      "ecosystem": "npm",
+      "version": "2.0.7",
+      "version_source": "lockfile",
+      "manifests": [
+        "package-lock.json"
+      ],
+      "dev": false,
+      "severity": 9.1,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "via express > proxy-addr; express imported (66 files)",
+      "score": 4.55,
+      "risk": "medium",
+      "fixed_version": "2.0.8",
+      "advisories": [
+        {
+          "id": "GHSA-jqcg-44mw-7w3h",
+          "summary": "proxy-addr vulnerable to IP spoofing via IPv4-mapped IPv6 trust subnet",
+          "severity": "CRITICAL",
+          "cvss": 9.1,
+          "aliases": [
+            "CVE-2026-90711"
+          ],
+          "fixed_versions": [
+            "2.0.8"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-90711"
+        }
+      ],
+      "evidence": [
+        "routes/dataErasure.ts:22: const router = express.Router()",
+        "server.ts:131: const app = express()",
+        "server.ts:286: express.static('infrastructure')(req, res, next)"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "transitive",
+      "via": [
+        "express"
+      ]
+    },
+    {
+      "rank": 17,
+      "package": "basic-ftp",
+      "ecosystem": "npm",
+      "version": "5.3.1",
+      "version_source": "lockfile",
+      "manifests": [
+        "package-lock.json"
+      ],
+      "dev": false,
+      "severity": 8.0,
+      "severity_source": "label",
+      "usage": "imported",
+      "usage_detail": "via proxy-agent > pac-proxy-agent > get-uri > basic-ftp; proxy-agent imported (1 file)",
+      "score": 4.0,
+      "risk": "medium",
+      "fixed_version": "6.2.4",
+      "advisories": [
+        {
+          "id": "GHSA-5pm8-86m8-9m6r",
+          "summary": "basic-ftp: Uncaught TypeError in MLSD directory-listing parser via __proto__ fact name causes DoS in Client.list()",
+          "severity": "MODERATE",
+          "cvss": 5.3,
+          "aliases": [
+            "CVE-2026-126345"
+          ],
+          "fixed_versions": [
+            "6.2.4"
+          ],
+          "url": "https://github.com/patrickjuchli/basic-ftp/security/advisories/GHSA-5pm8-86m8-9m6r"
+        },
+        {
+          "id": "GHSA-c475-qrg2-pj4r",
+          "summary": "basic-ftp: Quadratic-time CPU denial of service in Client.list() Unix directory-listing parser (RE_LINE backtracking)",
+          "severity": "HIGH",
+          "cvss": null,
+          "aliases": [
+            "CVE-2026-102990"
+          ],
+          "fixed_versions": [
+            "6.2.1"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-102990"
+        },
+        {
+          "id": "GHSA-r4jh-29pc-gfqr",
+          "summary": "basic-ftp: Uncaught exception crashes the Node.js process when a password (or resumed-download path) contains CR/LF",
+          "severity": "MODERATE",
+          "cvss": 5.9,
+          "aliases": [
+            "CVE-2026-126346"
+          ],
+          "fixed_versions": [
+            "6.2.3"
+          ],
+          "url": "https://github.com/patrickjuchli/basic-ftp/security/advisories/GHSA-r4jh-29pc-gfqr"
+        }
+      ],
+      "evidence": [
+        "lib/utils.ts:24: const proxyAgent = new ProxyAgent()",
+        "lib/utils.ts:12: import { ProxyAgent } from 'proxy-agent'",
+        "test/server/utils.unit.test.ts:11: import { ProxyAgent } from 'proxy-agent'"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "transitive",
+      "via": [
+        "proxy-agent",
+        "pac-proxy-agent",
+        "get-uri"
+      ]
+    },
+    {
+      "rank": 18,
+      "package": "@fastify/busboy",
+      "ecosystem": "npm",
+      "version": "2.1.1",
+      "version_source": "lockfile",
+      "manifests": [
+        "package-lock.json"
+      ],
+      "dev": false,
+      "severity": 7.5,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "via @ai-sdk/openai-compatible > @ai-sdk/provider-utils > undici > @fastify/busboy; @ai-sdk/openai-compatible imported (1 file)",
+      "score": 3.75,
+      "risk": "low",
+      "fixed_version": "3.2.2",
+      "advisories": [
+        {
+          "id": "GHSA-gxm5-99cw-xjw9",
+          "summary": "@fastify/busboy vulnerable to CRLF injection via multipart Content-Disposition filename and name",
+          "severity": "MODERATE",
+          "cvss": 5.8,
+          "aliases": [
+            "CVE-2026-74866"
+          ],
+          "fixed_versions": [
+            "3.2.2"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-74866"
+        },
+        {
+          "id": "GHSA-x8mw-p69m-v3mx",
+          "summary": "@fastify/busboy vulnerable to Denial of Service via prototype-named multipart part header",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2026-19481"
+          ],
+          "fixed_versions": [
+            "3.2.1"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-19481"
+        }
+      ],
+      "evidence": [
+        "routes/chat.ts:108: const provider = createOpenAICompatible({",
+        "routes/chat.ts:9: import { createOpenAICompatible } from '@ai-sdk/openai-compatible'"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "transitive",
+      "via": [
+        "@ai-sdk/openai-compatible",
+        "@ai-sdk/provider-utils",
+        "undici"
+      ]
+    },
+    {
+      "rank": 19,
+      "package": "body-parser",
+      "ecosystem": "npm",
+      "version": "1.20.6",
+      "version_source": "lockfile",
+      "manifests": [
+        "package-lock.json"
+      ],
+      "dev": false,
+      "severity": 7.5,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "via express > body-parser; express imported (66 files)",
+      "score": 3.75,
+      "risk": "low",
+      "fixed_version": "1.20.9",
+      "advisories": [
+        {
+          "id": "GHSA-27r3-jxmh-p828",
+          "summary": "body-parser vulnerable to Denial of Service via trailing bytes after a compressed request body",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2026-111181"
+          ],
+          "fixed_versions": [
+            "1.20.9",
+            "2.4.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-111181"
+        }
+      ],
+      "evidence": [
+        "routes/dataErasure.ts:22: const router = express.Router()",
+        "server.ts:131: const app = express()",
+        "server.ts:286: express.static('infrastructure')(req, res, next)"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "transitive",
+      "via": [
+        "express"
+      ]
+    },
+    {
+      "rank": 20,
+      "package": "moment",
+      "ecosystem": "npm",
+      "version": "2.0.0",
+      "version_source": "lockfile",
+      "manifests": [
+        "package-lock.json"
+      ],
+      "dev": false,
+      "severity": 7.5,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "via express-jwt > jsonwebtoken > moment; express-jwt imported (1 file)",
+      "score": 3.75,
+      "risk": "low",
+      "fixed_version": "2.29.2",
+      "advisories": [
+        {
+          "id": "GHSA-446m-mv8f-q348",
+          "summary": "Regular Expression Denial of Service in moment",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2017-18214"
+          ],
+          "fixed_versions": [
+            "2.19.3"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2017-18214"
+        },
+        {
+          "id": "GHSA-87vv-r9j6-g5qv",
+          "summary": "Regular Expression Denial of Service in moment",
+          "severity": "MODERATE",
+          "cvss": 6.5,
+          "aliases": [
+            "CVE-2016-4055"
+          ],
+          "fixed_versions": [
+            "2.11.2"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2016-4055"
+        },
+        {
+          "id": "GHSA-8hfj-j24r-96c4",
+          "summary": "Path Traversal: 'dir/../../filename' in moment.locale",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2022-24785"
+          ],
+          "fixed_versions": [
+            "2.29.2"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-24785"
+        }
+      ],
+      "evidence": [
+        "lib/insecurity.ts:52: export const isAuthorized = () => expressJwt(({ secret: publicKey }) as any)",
+        "lib/insecurity.ts:53: export const denyAll = () => expressJwt({ secret: '' + Math.random() } as any)",
+        "lib/insecurity.ts:10: import expressJwt from 'express-jwt'"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "transitive",
+      "via": [
+        "express-jwt",
+        "jsonwebtoken"
+      ]
+    },
+    {
+      "rank": 21,
+      "package": "undici",
+      "ecosystem": "npm",
+      "version": "5.29.0",
+      "version_source": "lockfile",
+      "manifests": [
+        "package-lock.json"
+      ],
+      "dev": false,
+      "severity": 7.5,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "via @ai-sdk/openai-compatible > @ai-sdk/provider-utils > undici; @ai-sdk/openai-compatible imported (1 file)",
+      "score": 3.75,
+      "risk": "low",
+      "fixed_version": "6.29.1",
+      "advisories": [
+        {
+          "id": "GHSA-2m5v-pch6-74hx",
+          "summary": "undici vulnerable to TLS certificate validation bypass via dropped tls options in Agent",
+          "severity": "HIGH",
+          "cvss": 7.4,
+          "aliases": [
+            "CVE-2026-109383"
+          ],
+          "fixed_versions": [
+            "6.29.1",
+            "7.30.1",
+            "8.12.2"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-109383"
+        },
+        {
+          "id": "GHSA-2mjp-6q6p-2qxm",
+          "summary": "Undici has an HTTP Request/Response Smuggling issue",
+          "severity": "MODERATE",
+          "cvss": 6.5,
+          "aliases": [
+            "CVE-2026-1525"
+          ],
+          "fixed_versions": [
+            "6.24.0",
+            "7.24.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-1525"
+        },
+        {
+          "id": "GHSA-35p6-xmwp-9g52",
+          "summary": "undici vulnerable to HTTP response queue poisoning via keep-alive socket reuse",
+          "severity": "LOW",
+          "cvss": 3.7,
+          "aliases": [
+            "CVE-2026-6733"
+          ],
+          "fixed_versions": [
+            "6.27.0",
+            "7.28.0",
+            "8.5.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-6733"
+        },
+        {
+          "id": "GHSA-4992-7rv2-5pvq",
+          "summary": "Undici has CRLF Injection in undici via `upgrade` option",
+          "severity": "MODERATE",
+          "cvss": 4.6,
+          "aliases": [
+            "CVE-2026-1527"
+          ],
+          "fixed_versions": [
+            "6.24.0",
+            "7.24.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-1527"
+        },
+        {
+          "id": "GHSA-8xcm-r25x-g524",
+          "summary": "undici vulnerable to downstream response desynchronization via retry interceptor",
+          "severity": "MODERATE",
+          "cvss": 4.8,
+          "aliases": [
+            "CVE-2026-16728"
+          ],
+          "fixed_versions": [
+            "6.28.0",
+            "7.29.0",
+            "8.9.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-16728"
+        },
+        {
+          "id": "GHSA-9fm3-97px-rjf6",
+          "summary": "undici WebSocket client vulnerable to Denial of Service via unbounded automatic PONG buffering",
+          "severity": "MODERATE",
+          "cvss": 5.9,
+          "aliases": [
+            "CVE-2026-109932"
+          ],
+          "fixed_versions": [
+            "6.29.1",
+            "7.30.1",
+            "8.12.2"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-109932"
+        },
+        {
+          "id": "GHSA-g8m3-5g58-fq7m",
+          "summary": "undici vulnerable to Set-Cookie SameSite attribute downgrade via permissive substring matching",
+          "severity": "LOW",
+          "cvss": 3.7,
+          "aliases": [
+            "CVE-2026-11525"
+          ],
+          "fixed_versions": [
+            "6.27.0",
+            "7.28.0",
+            "8.5.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-11525"
+        },
+        {
+          "id": "GHSA-g9mf-h72j-4rw9",
+          "summary": "Undici has an unbounded decompression chain in HTTP responses on Node.js Fetch API via Content-Encoding leads to resource exhaustion",
+          "severity": "MODERATE",
+          "cvss": 5.9,
+          "aliases": [
+            "CVE-2026-22036"
+          ],
+          "fixed_versions": [
+            "6.23.0",
+            "7.18.2"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-22036"
+        },
+        {
+          "id": "GHSA-m8rv-5g2x-5cg5",
+          "summary": "undici vulnerable to CRLF Injection via blob-like body 'type' property",
+          "severity": "MODERATE",
+          "cvss": 4.2,
+          "aliases": [
+            "CVE-2026-15157"
+          ],
+          "fixed_versions": [
+            "6.28.0",
+            "7.29.0",
+            "8.9.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-15157"
+        },
+        {
+          "id": "GHSA-p88m-4jfj-68fv",
+          "summary": "undici vulnerable to HTTP header injection via Set-Cookie percent-decoding",
+          "severity": "MODERATE",
+          "cvss": 5.9,
+          "aliases": [
+            "CVE-2026-9679"
+          ],
+          "fixed_versions": [
+            "6.27.0",
+            "7.28.0",
+            "8.5.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-9679"
+        },
+        {
+          "id": "GHSA-qrxm-fqhp-jwvm",
+          "summary": "undici vulnerable to Denial of Service via TLS 1.2 certificate-changing renegotiation",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2026-87018"
+          ],
+          "fixed_versions": [
+            "6.29.1",
+            "7.30.1",
+            "8.12.2"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-87018"
+        },
+        {
+          "id": "GHSA-r53p-7pc4-xj5r",
+          "summary": "undici vulnerable to downstream response splitting via retry interceptor",
+          "severity": "LOW",
+          "cvss": 3.7,
+          "aliases": [
+            "CVE-2026-18540"
+          ],
+          "fixed_versions": [
+            "6.28.1",
+            "7.29.1",
+            "8.10.2"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-18540"
+        },
+        {
+          "id": "GHSA-v3r7-h72x-cjcm",
+          "summary": "undici vulnerable to cookie attribute injection via unsanitized domain and unparsed setCookie fields",
+          "severity": "MODERATE",
+          "cvss": 4.8,
+          "aliases": [
+            "CVE-2026-16729"
+          ],
+          "fixed_versions": [
+            "6.28.0",
+            "7.29.0",
+            "8.9.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-16729"
+        },
+        {
+          "id": "GHSA-v9p9-hfj2-hcw8",
+          "summary": "Undici has Unhandled Exception in WebSocket Client Due to Invalid server_max_window_bits Validation",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2026-2229"
+          ],
+          "fixed_versions": [
+            "6.24.0",
+            "7.24.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-2229"
+        },
+        {
+          "id": "GHSA-vrm6-8vpv-qv8q",
+          "summary": "Undici has Unbounded Memory Consumption in WebSocket permessage-deflate Decompression",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2026-1526"
+          ],
+          "fixed_versions": [
+            "6.24.0",
+            "7.24.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-1526"
+        },
+        {
+          "id": "GHSA-vxpw-j846-p89q",
+          "summary": "undici WebSocket client vulnerable to denial of service via fragment count bypass",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2026-12151"
+          ],
+          "fixed_versions": [
+            "6.27.0",
+            "7.28.0",
+            "8.5.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-12151"
+        }
+      ],
+      "evidence": [
+        "routes/chat.ts:108: const provider = createOpenAICompatible({",
+        "routes/chat.ts:9: import { createOpenAICompatible } from '@ai-sdk/openai-compatible'"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "transitive",
+      "via": [
+        "@ai-sdk/openai-compatible",
+        "@ai-sdk/provider-utils"
+      ]
+    },
+    {
+      "rank": 22,
+      "package": "uuid",
+      "ecosystem": "npm",
+      "version": "8.3.2",
+      "version_source": "lockfile",
+      "manifests": [
+        "package-lock.json"
+      ],
+      "dev": false,
+      "severity": 7.5,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "via sequelize > uuid; sequelize imported (32 files)",
+      "score": 3.75,
+      "risk": "low",
+      "fixed_version": "11.1.1",
+      "advisories": [
+        {
+          "id": "GHSA-w5hq-g745-h8pq",
+          "summary": "uuid: Missing buffer bounds check in v3/v5/v6 when buf is provided",
+          "severity": "MODERATE",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2026-41907",
+            "CVE-2026-41988"
+          ],
+          "fixed_versions": [
+            "11.1.1",
+            "12.0.1",
+            "13.0.1"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-41907"
+        }
+      ],
+      "evidence": [
+        "lib/challengeUtils.ts:113: await ChallengeModel.update({ codingChallengeStatus: 1 }, { where: { key, codingChallengeStatus: { [Op.lt]: 2 } } })",
+        "lib/noUpdate.ts:30: const validationErrors: ValidationErrorItem[] = []",
+        "lib/noUpdate.ts:41: new ValidationErrorItem("
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "transitive",
+      "via": [
+        "sequelize"
+      ]
+    },
+    {
+      "rank": 23,
+      "package": "ws",
+      "ecosystem": "npm",
+      "version": "8.18.0",
+      "version_source": "lockfile",
+      "manifests": [
+        "frontend/package-lock.json"
+      ],
+      "dev": false,
+      "severity": 7.5,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "via ethers > @ethersproject/providers > ws; ethers imported (3 files)",
+      "score": 3.75,
+      "risk": "low",
+      "fixed_version": "8.21.0",
+      "advisories": [
+        {
+          "id": "GHSA-58qx-3vcg-4xpx",
+          "summary": "ws: Uninitialized memory disclosure",
+          "severity": "MODERATE",
+          "cvss": 4.4,
+          "aliases": [
+            "CVE-2026-45736"
+          ],
+          "fixed_versions": [
+            "8.20.1"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-45736"
+        },
+        {
+          "id": "GHSA-96hv-2xvq-fx4p",
+          "summary": "ws: Memory exhaustion DoS from tiny fragments and data chunks",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2026-48779"
+          ],
+          "fixed_versions": [
+            "5.2.5",
+            "6.2.4",
+            "7.5.11",
+            "8.21.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-48779"
+        }
+      ],
+      "evidence": [
+        "frontend/src/app/faucet/faucet.component.ts:29: provider: getDefaultProvider()",
+        "frontend/src/app/faucet/faucet.component.ts:111: const provider = new ethers.providers.Web3Provider(window.ethereum)",
+        "frontend/src/app/faucet/faucet.component.ts:114: const contract = new ethers.Contract("
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "transitive",
+      "via": [
+        "ethers",
+        "@ethersproject/providers"
+      ]
+    },
+    {
+      "rank": 24,
+      "package": "moment",
+      "ecosystem": "npm",
+      "version": "2.30.1",
+      "version_source": "lockfile",
+      "manifests": [
+        "package-lock.json"
+      ],
+      "dev": false,
+      "severity": 5.9,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "via finale-rest > moment; finale-rest imported (1 file)",
+      "score": 2.95,
+      "risk": "low",
+      "fixed_version": "2.31.0",
+      "advisories": [
+        {
+          "id": "GHSA-4p3w-j4w9-5jqw",
+          "summary": "moment vulnerable to Path Traversal via crafted non-string locale name",
+          "severity": "MODERATE",
+          "cvss": 5.9,
+          "aliases": [
+            "CVE-2026-17495"
+          ],
+          "fixed_versions": [
+            "2.31.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-17495"
+        }
+      ],
+      "evidence": [
+        "server.ts:518: finale.initialize({ app, sequelize: seq })",
+        "server.ts:538: const resource = finale.resource({",
+        "server.ts:622: // fix the api difference between finale (fka epilogue) and previously used sequlize-restful"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "transitive",
+      "via": [
+        "finale-rest"
+      ]
+    },
+    {
+      "rank": 25,
+      "package": "handlebars",
+      "ecosystem": "npm",
+      "version": "4.7.9",
+      "version_source": "lockfile",
+      "manifests": [
+        "package-lock.json"
+      ],
+      "dev": false,
+      "severity": 9.8,
+      "severity_source": "cvss",
+      "usage": "unknown",
+      "usage_detail": "via hbs > handlebars; hbs unknown (not imported, but named in a string at server.ts:165)",
+      "score": 2.94,
+      "risk": "low",
+      "fixed_version": "4.7.10",
+      "advisories": [
+        {
+          "id": "GHSA-8r5x-fm3f-whwj",
+          "summary": "Handlebars: JavaScript Injection via AST Type Confusion in compile (bypass of CVE-2026-33937)",
+          "severity": "CRITICAL",
+          "cvss": 9.8,
+          "aliases": [
+            "CVE-2026-106446"
+          ],
+          "fixed_versions": [
+            "4.7.10"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-106446"
+        },
+        {
+          "id": "GHSA-p8wg-vrv2-v86f",
+          "summary": "Handlebars: JavaScript Injection via Own Property Check Bypass",
+          "severity": "CRITICAL",
+          "cvss": null,
+          "aliases": [
+            "CVE-2026-106445"
+          ],
+          "fixed_versions": [
+            "4.7.10"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-106445"
+        },
+        {
+          "id": "GHSA-xw65-4hp5-5hc7",
+          "summary": "Handlebars: JavaScript Injection via Unsafe Inline Embedding of Precompiled Templates",
+          "severity": "MODERATE",
+          "cvss": 4.7,
+          "aliases": [
+            "CVE-2026-106444"
+          ],
+          "fixed_versions": [
+            "4.7.10"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-106444"
+        }
+      ],
+      "evidence": [
+        "server.ts:165: app.set('view engine', 'hbs')",
+        "server.ts:822: testApp.set('view engine', 'hbs')"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "transitive",
+      "via": [
+        "hbs"
+      ]
+    },
+    {
+      "rank": 26,
+      "package": "elliptic",
+      "ecosystem": "npm",
+      "version": "6.6.1",
+      "version_source": "lockfile",
+      "manifests": [
+        "frontend/package-lock.json"
+      ],
+      "dev": false,
+      "severity": 5.6,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "via ethers > @ethersproject/signing-key > elliptic; ethers imported (3 files)",
+      "score": 2.8,
+      "risk": "low",
+      "fixed_version": null,
+      "advisories": [
+        {
+          "id": "GHSA-848j-6mx2-7j84",
+          "summary": "Elliptic Uses a Cryptographic Primitive with a Risky Implementation",
+          "severity": "LOW",
+          "cvss": 5.6,
+          "aliases": [
+            "CVE-2025-14505"
+          ],
+          "fixed_versions": [],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-14505"
+        }
+      ],
+      "evidence": [
+        "frontend/src/app/faucet/faucet.component.ts:29: provider: getDefaultProvider()",
+        "frontend/src/app/faucet/faucet.component.ts:111: const provider = new ethers.providers.Web3Provider(window.ethereum)",
+        "frontend/src/app/faucet/faucet.component.ts:114: const contract = new ethers.Contract("
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "transitive",
+      "via": [
+        "ethers",
+        "@ethersproject/signing-key"
+      ]
+    },
+    {
+      "rank": 27,
+      "package": "base64url",
+      "ecosystem": "npm",
+      "version": "0.0.6",
+      "version_source": "lockfile",
+      "manifests": [
+        "package-lock.json"
+      ],
+      "dev": false,
+      "severity": 5.5,
+      "severity_source": "label",
+      "usage": "imported",
+      "usage_detail": "via jsonwebtoken > jws > base64url; jsonwebtoken imported (4 files)",
+      "score": 2.75,
+      "risk": "low",
+      "fixed_version": "3.0.0",
+      "advisories": [
+        {
+          "id": "GHSA-rvg8-pwq2-xj7q",
+          "summary": "Out-of-bounds Read in base64url",
+          "severity": "MODERATE",
+          "cvss": null,
+          "aliases": [],
+          "fixed_versions": [
+            "3.0.0"
+          ],
+          "url": "https://github.com/brianloveswords/base64url/pull/25"
+        }
+      ],
+      "evidence": [
+        "lib/insecurity.ts:20: export const publicKey = fs ? fs.readFileSync('encryptionkeys/jwt.pub', 'utf8') : 'placeholder-public-key'",
+        "lib/insecurity.ts:54: export const authorize = (user = {}) => jwt.sign(user, privateKey, { expiresIn: '6h', algorithm: 'RS256' })",
+        "lib/insecurity.ts:189: jwt.verify(token, publicKey, (err: Error | null, decoded: any) => {"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "transitive",
+      "via": [
+        "jsonwebtoken",
+        "jws"
+      ]
+    },
+    {
+      "rank": 28,
+      "package": "ip-address",
+      "ecosystem": "npm",
+      "version": "10.4.0",
+      "version_source": "lockfile",
+      "manifests": [
+        "package-lock.json"
+      ],
+      "dev": false,
+      "severity": 5.5,
+      "severity_source": "label",
+      "usage": "imported",
+      "usage_detail": "via proxy-agent > socks-proxy-agent > socks > ip-address; proxy-agent imported (1 file)",
+      "score": 2.75,
+      "risk": "low",
+      "fixed_version": "10.7.4",
+      "advisories": [
+        {
+          "id": "GHSA-2vr4-cq9g-pvrc",
+          "summary": "ip-address: no classifier recognizes the NAT64 local-use range 64:ff9b:1::/48, allowing SSRF and trust-boundary bypass",
+          "severity": "MODERATE",
+          "cvss": null,
+          "aliases": [
+            "CVE-2026-101910"
+          ],
+          "fixed_versions": [
+            "10.5.1"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-101910"
+        },
+        {
+          "id": "GHSA-h3mg-xc3c-68pw",
+          "summary": "ip-address: Address6 builds a parse diagnostic proportional to the input with no length bound, allowing a single long string to stall or crash the process",
+          "severity": "MODERATE",
+          "cvss": null,
+          "aliases": [
+            "CVE-2026-101911"
+          ],
+          "fixed_versions": [
+            "10.7.1"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-101911"
+        },
+        {
+          "id": "GHSA-j6r3-76f7-8jcv",
+          "summary": "ip-address: isInSubnet() and isHostInSubnet() compare addresses of different families as if they shared an address space, allowing an allowlist check to admit an address outside its range",
+          "severity": "MODERATE",
+          "cvss": null,
+          "aliases": [
+            "CVE-2026-101912"
+          ],
+          "fixed_versions": [
+            "10.7.1"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-101912"
+        },
+        {
+          "id": "GHSA-rpw4-54j3-4h4q",
+          "summary": "ip-address: Address6.isLinkLocal() recognizes fe80::/64 rather than fe80::/10, allowing SSRF and trust-boundary bypass to on-link hosts",
+          "severity": "MODERATE",
+          "cvss": null,
+          "aliases": [
+            "CVE-2026-101913"
+          ],
+          "fixed_versions": [
+            "10.5.1"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-101913"
+        },
+        {
+          "id": "GHSA-rxp7-6hxx-x8q5",
+          "summary": "ip-address: Address6 matches a zone identifier in quadratic time ahead of its length limit, allowing a single long string to stall the process",
+          "severity": "MODERATE",
+          "cvss": null,
+          "aliases": [
+            "CVE-2026-111997"
+          ],
+          "fixed_versions": [
+            "10.7.4"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-111997"
+        }
+      ],
+      "evidence": [
+        "lib/utils.ts:24: const proxyAgent = new ProxyAgent()",
+        "lib/utils.ts:12: import { ProxyAgent } from 'proxy-agent'",
+        "test/server/utils.unit.test.ts:11: import { ProxyAgent } from 'proxy-agent'"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "transitive",
+      "via": [
+        "proxy-agent",
+        "socks-proxy-agent",
+        "socks"
+      ]
+    },
+    {
+      "rank": 29,
+      "package": "qs",
+      "ecosystem": "npm",
+      "version": "6.15.3",
+      "version_source": "lockfile",
+      "manifests": [
+        "package-lock.json"
+      ],
+      "dev": false,
+      "severity": 5.3,
+      "severity_source": "cvss",
+      "usage": "imported",
+      "usage_detail": "via express > qs; express imported (66 files)",
+      "score": 2.65,
+      "risk": "low",
+      "fixed_version": "6.16.1",
+      "advisories": [
+        {
+          "id": "GHSA-4mjr-xmp4-gh2g",
+          "summary": "qs: Denial of Service via Attacker Controlled isBuffer",
+          "severity": "MODERATE",
+          "cvss": 5.3,
+          "aliases": [
+            "CVE-2026-82417"
+          ],
+          "fixed_versions": [
+            "6.16.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-82417"
+        },
+        {
+          "id": "GHSA-6pq8-jhm2-2vcw",
+          "summary": "qs : qs.stringify with arrayFormat 'comma' throws an uncaught TypeError on array elements carrying a non-callable own toString (DoS)",
+          "severity": "MODERATE",
+          "cvss": 5.3,
+          "aliases": [
+            "CVE-2026-110816"
+          ],
+          "fixed_versions": [
+            "6.16.1"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-110816"
+        },
+        {
+          "id": "GHSA-x5fp-wj9c-mxmx",
+          "summary": "qs array-limit bypass via bracket-key comma parsing",
+          "severity": "MODERATE",
+          "cvss": 3.7,
+          "aliases": [
+            "CVE-2026-82562"
+          ],
+          "fixed_versions": [
+            "6.16.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-82562"
+        }
+      ],
+      "evidence": [
+        "routes/dataErasure.ts:22: const router = express.Router()",
+        "server.ts:131: const app = express()",
+        "server.ts:286: express.static('infrastructure')(req, res, next)"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "transitive",
+      "via": [
+        "express"
+      ]
+    },
+    {
+      "rank": 30,
+      "package": "@cyclonedx/cyclonedx-npm",
+      "ecosystem": "npm",
+      "version": "4.2.1",
+      "version_source": "lockfile",
+      "manifests": [
+        "package.json"
+      ],
+      "dev": true,
+      "severity": 8.0,
+      "severity_source": "label",
+      "usage": "unknown",
+      "usage_detail": "not imported, but named in Dockerfile",
+      "score": 2.4,
+      "risk": "low",
+      "fixed_version": "6.0.0",
+      "advisories": [
+        {
+          "id": "GHSA-q69g-4hcv-6jg4",
+          "summary": "@cyclonedx/cyclonedx-npm: Shell Injection via Unsanitized --workspace Argument on Windows",
+          "severity": "HIGH",
+          "cvss": null,
+          "aliases": [
+            "CVE-2026-71538"
+          ],
+          "fixed_versions": [
+            "6.0.0"
+          ],
+          "url": "https://github.com/CycloneDX/cyclonedx-node-npm/security/advisories/GHSA-q69g-4hcv-6jg4"
+        },
+        {
+          "id": "GHSA-v75r-vx73-82pj",
+          "summary": "@cyclonedx/cyclonedx-npm: Shell Injection via Unsanitized --workspace Argument",
+          "severity": "HIGH",
+          "cvss": null,
+          "aliases": [
+            "CVE-2026-55849"
+          ],
+          "fixed_versions": [
+            "5.0.0"
+          ],
+          "url": "https://github.com/CycloneDX/cyclonedx-node-npm/security/advisories/GHSA-v75r-vx73-82pj"
+        }
+      ],
+      "evidence": [],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "direct",
+      "via": []
+    },
+    {
+      "rank": 31,
+      "package": "hbs",
+      "ecosystem": "npm",
+      "version": "4.2.1",
+      "version_source": "lockfile",
+      "manifests": [
+        "package.json"
+      ],
+      "dev": false,
+      "severity": 4.0,
+      "severity_source": "cvss",
+      "usage": "unknown",
+      "usage_detail": "not imported, but named in a string at server.ts:165",
+      "score": 2.4,
+      "risk": "low",
+      "fixed_version": null,
+      "advisories": [
+        {
+          "id": "GHSA-7f5c-rpf4-86p8",
+          "summary": "hbs: Insertion of Sensitive Information into Externally-Accessible File or Directory and Exposure of Sensitive Information to an Unauthorized Actor",
+          "severity": "MODERATE",
+          "cvss": 4.0,
+          "aliases": [
+            "CVE-2021-32822"
+          ],
+          "fixed_versions": [],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-32822"
+        }
+      ],
+      "evidence": [
+        "server.ts:165: app.set('view engine', 'hbs')",
+        "server.ts:822: testApp.set('view engine', 'hbs')"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "direct",
+      "via": []
+    },
+    {
+      "rank": 32,
+      "package": "minimatch",
+      "ecosystem": "npm",
+      "version": "10.2.6",
+      "version_source": "lockfile",
+      "manifests": [
+        "frontend/package-lock.json",
+        "package-lock.json"
+      ],
+      "dev": true,
+      "severity": 5.5,
+      "severity_source": "label",
+      "usage": "imported",
+      "usage_detail": "via typescript-eslint > @typescript-eslint/typescript-estree > minimatch; typescript-eslint imported (1 file)",
+      "score": 1.38,
+      "risk": "low",
+      "fixed_version": "11.0.1",
+      "advisories": [
+        {
+          "id": "GHSA-g3hv-75wg-m249",
+          "summary": "minimatch has potential denial of service via globparts amplification",
+          "severity": "MODERATE",
+          "cvss": null,
+          "aliases": [
+            "CVE-2026-118764"
+          ],
+          "fixed_versions": [
+            "11.0.1"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-118764"
+        }
+      ],
+      "evidence": [
+        "frontend/eslint.config.mjs:11: export default tseslint.config(",
+        "frontend/eslint.config.mjs:8: import tseslint from 'typescript-eslint'"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "transitive",
+      "via": [
+        "typescript-eslint",
+        "@typescript-eslint/typescript-estree"
+      ]
+    },
+    {
+      "rank": 33,
+      "package": "vite",
+      "ecosystem": "npm",
+      "version": "8.3.0",
+      "version_source": "lockfile",
+      "manifests": [
+        "frontend/package-lock.json"
+      ],
+      "dev": true,
+      "severity": 8.0,
+      "severity_source": "label",
+      "usage": "unknown",
+      "usage_detail": "via @angular/build > vite; @angular/build unknown (not imported, but named in frontend/angular.json (dev tooling))",
+      "score": 1.2,
+      "risk": "low",
+      "fixed_version": "8.3.3",
+      "advisories": [
+        {
+          "id": "GHSA-587h-7wmj-h5pm",
+          "summary": "launch-editor: `fs.existsSync()` existence check can be bypassed on Windows",
+          "severity": "HIGH",
+          "cvss": null,
+          "aliases": [
+            "CVE-2026-112942"
+          ],
+          "fixed_versions": [
+            "6.4.4",
+            "7.3.7",
+            "8.1.6",
+            "8.2.4",
+            "8.3.3"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112942"
+        },
+        {
+          "id": "GHSA-698v-4r3x-3vcv",
+          "summary": "launch-editor: escapeCmdArgs() omits % escaping on Windows",
+          "severity": "MODERATE",
+          "cvss": null,
+          "aliases": [
+            "CVE-2026-112943"
+          ],
+          "fixed_versions": [
+            "6.4.4",
+            "7.3.7",
+            "8.1.6",
+            "8.2.4",
+            "8.3.3"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112943"
+        },
+        {
+          "id": "GHSA-9jrq-w75r-8gcw",
+          "summary": "Vite: Cross origin script execution through Vite custom middleware",
+          "severity": "LOW",
+          "cvss": null,
+          "aliases": [
+            "CVE-2026-112945"
+          ],
+          "fixed_versions": [
+            "6.4.4",
+            "7.3.7",
+            "8.1.6",
+            "8.2.4",
+            "8.3.3"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112945"
+        },
+        {
+          "id": "GHSA-r825-w8mm-5pxw",
+          "summary": "launch-editor: Editor CLI flag misinterpretation causing arbitrary command execution for some editors",
+          "severity": "MODERATE",
+          "cvss": null,
+          "aliases": [
+            "CVE-2026-112944"
+          ],
+          "fixed_versions": [
+            "6.4.4",
+            "7.3.7",
+            "8.1.6",
+            "8.2.4",
+            "8.3.3"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112944"
+        },
+        {
+          "id": "GHSA-rq7h-c2jc-7f22",
+          "summary": "Vite: Files outside `server.fs.allow` could be served when project paths match system paths on non-Windows machine",
+          "severity": "MODERATE",
+          "cvss": null,
+          "aliases": [
+            "CVE-2026-112946"
+          ],
+          "fixed_versions": [
+            "6.4.4",
+            "7.3.7",
+            "8.1.6",
+            "8.2.4",
+            "8.3.3"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112946"
+        },
+        {
+          "id": "GHSA-vfpm-58rq-9qcg",
+          "summary": "Vite: First 4 bytes of files outside of `server.fs` setting is exposed by `?vite-wasm-instance`",
+          "severity": "MODERATE",
+          "cvss": null,
+          "aliases": [
+            "CVE-2026-112947"
+          ],
+          "fixed_versions": [
+            "8.2.4",
+            "8.3.3"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112947"
+        }
+      ],
+      "evidence": [],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "transitive",
+      "via": [
+        "@angular/build"
+      ]
+    },
+    {
+      "rank": 34,
+      "package": "brace-expansion",
+      "ecosystem": "npm",
+      "version": "2.1.4",
+      "version_source": "lockfile",
+      "manifests": [
+        "package-lock.json"
+      ],
+      "dev": true,
+      "severity": 7.5,
+      "severity_source": "cvss",
+      "usage": "unknown",
+      "usage_detail": "via @cyclonedx/cyclonedx-npm > libxmljs2 > node-gyp > make-fetch-happen > cacache > glob > minimatch > brace-expansion; @cyclonedx/cyclonedx-npm unknown (not imported, but named in Dockerfile)",
+      "score": 1.12,
+      "risk": "low",
+      "fixed_version": "2.1.7",
+      "advisories": [
+        {
+          "id": "GHSA-6j4f-fj2g-mc7p",
+          "summary": "brace-expansion: DoS via uncontrolled recursion in parseCommaParts causing stack exhaustion",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2026-102276"
+          ],
+          "fixed_versions": [
+            "1.1.19",
+            "2.1.5",
+            "3.0.7",
+            "5.0.10"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-102276"
+        },
+        {
+          "id": "GHSA-q2hr-2g5m-vwhr",
+          "summary": "brace-expansion: Quadratic-time expansion of the `{a},b}` rewrite causes CPU denial of service",
+          "severity": "MODERATE",
+          "cvss": 5.3,
+          "aliases": [
+            "CVE-2026-102277"
+          ],
+          "fixed_versions": [
+            "1.1.21",
+            "2.1.7",
+            "3.0.9",
+            "5.0.12"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-102277"
+        },
+        {
+          "id": "GHSA-qhr7-859c-m2p7",
+          "summary": "brace-expansion: DoS via uncontrolled recursion on nested brace groups causing stack exhaustion",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2026-102278"
+          ],
+          "fixed_versions": [
+            "1.1.20",
+            "2.1.6",
+            "3.0.8",
+            "5.0.11"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-102278"
+        }
+      ],
+      "evidence": [],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "transitive",
+      "via": [
+        "@cyclonedx/cyclonedx-npm",
+        "libxmljs2",
+        "node-gyp",
+        "make-fetch-happen",
+        "cacache",
+        "glob",
+        "minimatch"
+      ]
+    },
+    {
+      "rank": 35,
+      "package": "fast-uri",
+      "ecosystem": "npm",
+      "version": "3.1.5",
+      "version_source": "lockfile",
+      "manifests": [
+        "package-lock.json"
+      ],
+      "dev": true,
+      "severity": 7.5,
+      "severity_source": "cvss",
+      "usage": "unknown",
+      "usage_detail": "via @cyclonedx/cyclonedx-npm > ajv > fast-uri; @cyclonedx/cyclonedx-npm unknown (not imported, but named in Dockerfile)",
+      "score": 1.12,
+      "risk": "low",
+      "fixed_version": "3.1.9",
+      "advisories": [
+        {
+          "id": "GHSA-333x-w4r6-6crp",
+          "summary": "fast-uri vulnerable to scheme injection via an unescaped first-segment colon in suffix references",
+          "severity": "LOW",
+          "cvss": 3.7,
+          "aliases": [
+            "CVE-2026-110725"
+          ],
+          "fixed_versions": [
+            "2.4.8",
+            "3.1.9",
+            "4.2.3"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-110725"
+        },
+        {
+          "id": "GHSA-5jgf-p345-68v8",
+          "summary": "fast-uri vulnerable to host confusion via skipped IDN canonicalization on scheme-relative references",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2026-75931"
+          ],
+          "fixed_versions": [
+            "2.4.5",
+            "3.1.6",
+            "4.1.3"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-75931"
+        },
+        {
+          "id": "GHSA-f65p-4m7j-42xc",
+          "summary": "fast-uri vulnerable to server-side request forgery via malformed IPv6 normalization",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2026-75975"
+          ],
+          "fixed_versions": [
+            "2.4.5",
+            "3.1.6",
+            "4.1.3"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-75975"
+        },
+        {
+          "id": "GHSA-fph4-wmhf-6fwf",
+          "summary": "fast-uri vulnerable to server-side request forgery via repeated hostname percent-decoding",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2026-75899"
+          ],
+          "fixed_versions": [
+            "2.4.5",
+            "3.1.6",
+            "4.1.3"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-75899"
+        },
+        {
+          "id": "GHSA-hrr3-gc8f-f4qj",
+          "summary": "fast-uri vulnerable to inconsistent host case normalization via percent-encoded octets",
+          "severity": "MODERATE",
+          "cvss": 4.8,
+          "aliases": [
+            "CVE-2026-86472"
+          ],
+          "fixed_versions": [
+            "2.4.7",
+            "3.1.8",
+            "4.1.5"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-86472"
+        },
+        {
+          "id": "GHSA-jqff-g426-hqxp",
+          "summary": "fast-uri vulnerable to host confusion via percent-encoded scheme normalization",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2026-76172"
+          ],
+          "fixed_versions": [
+            "2.4.5",
+            "3.1.6",
+            "4.1.3"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-76172"
+        },
+        {
+          "id": "GHSA-qw65-cvwx-89v3",
+          "summary": "fast-uri vulnerable to authority injection via an unvalidated port in serialize",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2026-84292"
+          ],
+          "fixed_versions": [
+            "2.4.6",
+            "3.1.7",
+            "4.1.4"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-84292"
+        },
+        {
+          "id": "GHSA-w74x-v6f9-j3xg",
+          "summary": "fast-uri vulnerable to URI scheme spoofing via percent-encoded scheme decoding",
+          "severity": "MODERATE",
+          "cvss": 6.1,
+          "aliases": [
+            "CVE-2026-110306"
+          ],
+          "fixed_versions": [
+            "2.4.8",
+            "3.1.9",
+            "4.2.3"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-110306"
+        },
+        {
+          "id": "GHSA-wjr9-j795-jxcr",
+          "summary": "fast-uri vulnerable to host confusion via unchecked WHATWG host canonicalization",
+          "severity": "MODERATE",
+          "cvss": 4.8,
+          "aliases": [
+            "CVE-2026-110180"
+          ],
+          "fixed_versions": [
+            "2.4.8",
+            "3.1.9",
+            "4.2.3"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-110180"
+        },
+        {
+          "id": "GHSA-xhq7-xmqj-769h",
+          "summary": "fast-uri vulnerable to improper path equivalence in relative reference normalization",
+          "severity": "LOW",
+          "cvss": 3.7,
+          "aliases": [
+            "CVE-2026-110095"
+          ],
+          "fixed_versions": [
+            "2.4.8",
+            "3.1.9",
+            "4.2.3"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-110095"
+        }
+      ],
+      "evidence": [],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "transitive",
+      "via": [
+        "@cyclonedx/cyclonedx-npm",
+        "ajv"
+      ]
+    },
+    {
+      "rank": 36,
+      "package": "js-yaml",
+      "ecosystem": "npm",
+      "version": "4.3.0",
+      "version_source": "lockfile",
+      "manifests": [
+        "package-lock.json"
+      ],
+      "dev": true,
+      "severity": 7.5,
+      "severity_source": "cvss",
+      "usage": "unknown",
+      "usage_detail": "via eslint > @eslint/eslintrc > js-yaml; eslint unknown (not imported, but named in package.json scripts (dev tooling))",
+      "score": 1.12,
+      "risk": "low",
+      "fixed_version": "4.3.2",
+      "advisories": [
+        {
+          "id": "GHSA-2883-xcg3-v3hh",
+          "summary": "js-yaml: maxTotalMergeKeys does not limit CPU use for empty merge sources",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2026-84375"
+          ],
+          "fixed_versions": [
+            "3.15.2",
+            "4.3.2"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-84375"
+        },
+        {
+          "id": "GHSA-5p4m-2wfm-xmqj",
+          "summary": "JS-YAML: Quadratic CPU consumption in !!omap resolution (3.x and 4.x) \u2014 CVE-2026-59870 fix not backported",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [],
+          "fixed_versions": [
+            "3.15.1",
+            "4.3.1"
+          ],
+          "url": "https://github.com/nodeca/js-yaml/security/advisories/GHSA-5p4m-2wfm-xmqj"
+        }
+      ],
+      "evidence": [],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "transitive",
+      "via": [
+        "eslint",
+        "@eslint/eslintrc"
+      ]
+    },
+    {
+      "rank": 37,
+      "package": "messageformat",
+      "ecosystem": "npm",
+      "version": "2.3.0",
+      "version_source": "lockfile",
+      "manifests": [
+        "package-lock.json"
+      ],
+      "dev": false,
+      "severity": 2.0,
+      "severity_source": "label",
+      "usage": "imported",
+      "usage_detail": "via i18n > messageformat; i18n imported (1 file)",
+      "score": 1.0,
+      "risk": "low",
+      "fixed_version": "3.0.0-beta.0",
+      "advisories": [
+        {
+          "id": "GHSA-xfqm-j7pc-xrfc",
+          "summary": "messageformat has a prototype pollution vulnerability",
+          "severity": "LOW",
+          "cvss": null,
+          "aliases": [
+            "CVE-2025-57349"
+          ],
+          "fixed_versions": [
+            "3.0.0-beta.0"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-57349"
+        }
+      ],
+      "evidence": [
+        "server.ts:328: i18n.configure({",
+        "server.ts:335: app.use(i18n.init)",
+        "server.ts:5: import i18n from 'i18n'"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "transitive",
+      "via": [
+        "i18n"
+      ]
+    },
+    {
+      "rank": 38,
+      "package": "postcss-selector-parser",
+      "ecosystem": "npm",
+      "version": "6.1.4",
+      "version_source": "lockfile",
+      "manifests": [
+        "frontend/package-lock.json"
+      ],
+      "dev": true,
+      "severity": 5.9,
+      "severity_source": "cvss",
+      "usage": "unknown",
+      "usage_detail": "via stylelint-config-sass-guidelines > @stylistic/stylelint-plugin > postcss-selector-parser; stylelint-config-sass-guidelines unknown (not imported, but named in a string at frontend/stylelint.config.mjs:7)",
+      "score": 0.89,
+      "risk": "low",
+      "fixed_version": "6.1.5",
+      "advisories": [
+        {
+          "id": "GHSA-rj75-hqrm-r3gf",
+          "summary": "PostCSS: Quadratic complexity in flat selector parsing allows CPU exhaustion",
+          "severity": "MODERATE",
+          "cvss": 5.9,
+          "aliases": [
+            "CVE-2026-104844"
+          ],
+          "fixed_versions": [
+            "6.1.5",
+            "7.1.6"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-104844"
+        }
+      ],
+      "evidence": [
+        "frontend/stylelint.config.mjs:7: extends: 'stylelint-config-sass-guidelines',"
+      ],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "transitive",
+      "via": [
+        "stylelint-config-sass-guidelines",
+        "@stylistic/stylelint-plugin"
+      ]
+    },
+    {
+      "rank": 39,
+      "package": "tar",
+      "ecosystem": "npm",
+      "version": "6.2.1",
+      "version_source": "lockfile",
+      "manifests": [
+        "package-lock.json"
+      ],
+      "dev": false,
+      "severity": 8.8,
+      "severity_source": "cvss",
+      "usage": "not_imported",
+      "usage_detail": "via sqlite3 > tar; sqlite3 not imported (no import found)",
+      "score": 0.88,
+      "risk": "low",
+      "fixed_version": "7.5.21",
+      "advisories": [
+        {
+          "id": "GHSA-23hp-3jrh-7fpw",
+          "summary": "node-tar: Decompression/parse DoS via unlimited input",
+          "severity": "CRITICAL",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2026-59873"
+          ],
+          "fixed_versions": [
+            "7.5.19"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-59873"
+        },
+        {
+          "id": "GHSA-34x7-hfp2-rc4v",
+          "summary": "node-tar Vulnerable to Arbitrary File Creation/Overwrite via Hardlink Path Traversal",
+          "severity": "HIGH",
+          "cvss": 8.2,
+          "aliases": [
+            "CVE-2026-24842"
+          ],
+          "fixed_versions": [
+            "7.5.7"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-24842"
+        },
+        {
+          "id": "GHSA-83g3-92jg-28cx",
+          "summary": "Arbitrary File Read/Write via Hardlink Target Escape Through Symlink Chain in node-tar Extraction",
+          "severity": "HIGH",
+          "cvss": 7.1,
+          "aliases": [
+            "CVE-2026-26960"
+          ],
+          "fixed_versions": [
+            "7.5.8"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-26960"
+        },
+        {
+          "id": "GHSA-8qq5-rm4j-mr97",
+          "summary": "node-tar is Vulnerable to Arbitrary File Overwrite and Symlink Poisoning via Insufficient Path Sanitization",
+          "severity": "HIGH",
+          "cvss": null,
+          "aliases": [
+            "CVE-2026-23745"
+          ],
+          "fixed_versions": [
+            "7.5.3"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-23745"
+        },
+        {
+          "id": "GHSA-8x88-c5mf-7j5w",
+          "summary": "node-tar: Negative tar entry size causes infinite loop in archive replace",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2026-59874"
+          ],
+          "fixed_versions": [
+            "7.5.18"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-59874"
+        },
+        {
+          "id": "GHSA-9ppj-qmqm-q256",
+          "summary": "node-tar Symlink Path Traversal via Drive-Relative Linkpath",
+          "severity": "HIGH",
+          "cvss": null,
+          "aliases": [
+            "CVE-2026-31802"
+          ],
+          "fixed_versions": [
+            "7.5.11"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-31802"
+        },
+        {
+          "id": "GHSA-gvwx-54wh-qm9j",
+          "summary": "node-tar: Uncaught Exception DoS via NUL byte in PAX path/linkpath records",
+          "severity": "MODERATE",
+          "cvss": 5.3,
+          "aliases": [
+            "CVE-2026-59875"
+          ],
+          "fixed_versions": [
+            "7.5.17"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-59875"
+        },
+        {
+          "id": "GHSA-qffp-2rhf-9h96",
+          "summary": "tar has Hardlink Path Traversal via Drive-Relative Linkpath",
+          "severity": "HIGH",
+          "cvss": null,
+          "aliases": [
+            "CVE-2026-29786"
+          ],
+          "fixed_versions": [
+            "7.5.10"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-29786"
+        },
+        {
+          "id": "GHSA-r292-9mhp-454m",
+          "summary": "node-tar: Uncontrolled recursion in mapHas/filesFilter allows uncatchable stack-overflow DoS via crafted long-path tar with member selection",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2026-73566"
+          ],
+          "fixed_versions": [
+            "7.5.21"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-73566"
+        },
+        {
+          "id": "GHSA-r6q2-hw4h-h46w",
+          "summary": "Race Condition in node-tar Path Reservations via Unicode Ligature Collisions on macOS APFS",
+          "severity": "HIGH",
+          "cvss": 8.8,
+          "aliases": [
+            "CVE-2026-23950"
+          ],
+          "fixed_versions": [
+            "7.5.4"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-23950"
+        },
+        {
+          "id": "GHSA-vmf3-w455-68vh",
+          "summary": "node-tar applies PAX size override to intermediary GNU long-name/long-link headers, causing tar parser interpretation differential (file smuggling)",
+          "severity": "MODERATE",
+          "cvss": null,
+          "aliases": [
+            "CVE-2026-53655"
+          ],
+          "fixed_versions": [
+            "7.5.16"
+          ],
+          "url": "https://github.com/isaacs/node-tar/security/advisories/GHSA-vmf3-w455-68vh"
+        },
+        {
+          "id": "GHSA-w8wr-v893-vjvp",
+          "summary": "node-tar: Process crash via PAX numeric path type confusion",
+          "severity": "MODERATE",
+          "cvss": 5.3,
+          "aliases": [
+            "CVE-2026-59871"
+          ],
+          "fixed_versions": [
+            "7.5.18"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-59871"
+        }
+      ],
+      "evidence": [],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "transitive",
+      "via": [
+        "sqlite3"
+      ]
+    },
+    {
+      "rank": 40,
+      "package": "glob",
+      "ecosystem": "npm",
+      "version": "10.5.0",
+      "version_source": "lockfile",
+      "manifests": [
+        "package-lock.json"
+      ],
+      "dev": true,
+      "severity": 5.5,
+      "severity_source": "label",
+      "usage": "unknown",
+      "usage_detail": "via @cyclonedx/cyclonedx-npm > libxmljs2 > node-gyp > make-fetch-happen > cacache > glob; @cyclonedx/cyclonedx-npm unknown (not imported, but named in Dockerfile)",
+      "score": 0.82,
+      "risk": "low",
+      "fixed_version": "14.0.2",
+      "advisories": [
+        {
+          "id": "GHSA-3g3m-2fjr-6pw4",
+          "summary": "Glob: AbortSignal cancellation bypass allows post-timeout filesystem traversal",
+          "severity": "MODERATE",
+          "cvss": null,
+          "aliases": [
+            "CVE-2026-118773"
+          ],
+          "fixed_versions": [
+            "14.0.2"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-118773"
+        }
+      ],
+      "evidence": [],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "transitive",
+      "via": [
+        "@cyclonedx/cyclonedx-npm",
+        "libxmljs2",
+        "node-gyp",
+        "make-fetch-happen",
+        "cacache"
+      ]
+    },
+    {
+      "rank": 41,
+      "package": "minimatch",
+      "ecosystem": "npm",
+      "version": "9.0.9",
+      "version_source": "lockfile",
+      "manifests": [
+        "package-lock.json"
+      ],
+      "dev": true,
+      "severity": 5.5,
+      "severity_source": "label",
+      "usage": "unknown",
+      "usage_detail": "via @cyclonedx/cyclonedx-npm > libxmljs2 > node-gyp > make-fetch-happen > cacache > glob > minimatch; @cyclonedx/cyclonedx-npm unknown (not imported, but named in Dockerfile)",
+      "score": 0.82,
+      "risk": "low",
+      "fixed_version": "11.0.1",
+      "advisories": [
+        {
+          "id": "GHSA-g3hv-75wg-m249",
+          "summary": "minimatch has potential denial of service via globparts amplification",
+          "severity": "MODERATE",
+          "cvss": null,
+          "aliases": [
+            "CVE-2026-118764"
+          ],
+          "fixed_versions": [
+            "11.0.1"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-118764"
+        }
+      ],
+      "evidence": [],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "transitive",
+      "via": [
+        "@cyclonedx/cyclonedx-npm",
+        "libxmljs2",
+        "node-gyp",
+        "make-fetch-happen",
+        "cacache",
+        "glob"
+      ]
+    },
+    {
+      "rank": 42,
+      "package": "brace-expansion",
+      "ecosystem": "npm",
+      "version": "1.1.18",
+      "version_source": "lockfile",
+      "manifests": [
+        "package-lock.json"
+      ],
+      "dev": false,
+      "severity": 7.5,
+      "severity_source": "cvss",
+      "usage": "not_imported",
+      "usage_detail": "via sqlite3 > node-gyp > glob > minimatch > brace-expansion; sqlite3 not imported (no import found)",
+      "score": 0.75,
+      "risk": "low",
+      "fixed_version": "1.1.21",
+      "advisories": [
+        {
+          "id": "GHSA-6j4f-fj2g-mc7p",
+          "summary": "brace-expansion: DoS via uncontrolled recursion in parseCommaParts causing stack exhaustion",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2026-102276"
+          ],
+          "fixed_versions": [
+            "1.1.19",
+            "2.1.5",
+            "3.0.7",
+            "5.0.10"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-102276"
+        },
+        {
+          "id": "GHSA-q2hr-2g5m-vwhr",
+          "summary": "brace-expansion: Quadratic-time expansion of the `{a},b}` rewrite causes CPU denial of service",
+          "severity": "MODERATE",
+          "cvss": 5.3,
+          "aliases": [
+            "CVE-2026-102277"
+          ],
+          "fixed_versions": [
+            "1.1.21",
+            "2.1.7",
+            "3.0.9",
+            "5.0.12"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-102277"
+        },
+        {
+          "id": "GHSA-qhr7-859c-m2p7",
+          "summary": "brace-expansion: DoS via uncontrolled recursion on nested brace groups causing stack exhaustion",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2026-102278"
+          ],
+          "fixed_versions": [
+            "1.1.20",
+            "2.1.6",
+            "3.0.8",
+            "5.0.11"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-102278"
+        }
+      ],
+      "evidence": [],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "transitive",
+      "via": [
+        "sqlite3",
+        "node-gyp",
+        "glob",
+        "minimatch"
+      ]
+    },
+    {
+      "rank": 43,
+      "package": "fast-uri",
+      "ecosystem": "npm",
+      "version": "3.1.8",
+      "version_source": "lockfile",
+      "manifests": [
+        "frontend/package-lock.json"
+      ],
+      "dev": false,
+      "severity": 6.1,
+      "severity_source": "cvss",
+      "usage": "not_imported",
+      "usage_detail": "via @cyclonedx/cyclonedx-esbuild > ajv > fast-uri; @cyclonedx/cyclonedx-esbuild not imported (no import found)",
+      "score": 0.61,
+      "risk": "low",
+      "fixed_version": "3.1.9",
+      "advisories": [
+        {
+          "id": "GHSA-333x-w4r6-6crp",
+          "summary": "fast-uri vulnerable to scheme injection via an unescaped first-segment colon in suffix references",
+          "severity": "LOW",
+          "cvss": 3.7,
+          "aliases": [
+            "CVE-2026-110725"
+          ],
+          "fixed_versions": [
+            "2.4.8",
+            "3.1.9",
+            "4.2.3"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-110725"
+        },
+        {
+          "id": "GHSA-w74x-v6f9-j3xg",
+          "summary": "fast-uri vulnerable to URI scheme spoofing via percent-encoded scheme decoding",
+          "severity": "MODERATE",
+          "cvss": 6.1,
+          "aliases": [
+            "CVE-2026-110306"
+          ],
+          "fixed_versions": [
+            "2.4.8",
+            "3.1.9",
+            "4.2.3"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-110306"
+        },
+        {
+          "id": "GHSA-wjr9-j795-jxcr",
+          "summary": "fast-uri vulnerable to host confusion via unchecked WHATWG host canonicalization",
+          "severity": "MODERATE",
+          "cvss": 4.8,
+          "aliases": [
+            "CVE-2026-110180"
+          ],
+          "fixed_versions": [
+            "2.4.8",
+            "3.1.9",
+            "4.2.3"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-110180"
+        },
+        {
+          "id": "GHSA-xhq7-xmqj-769h",
+          "summary": "fast-uri vulnerable to improper path equivalence in relative reference normalization",
+          "severity": "LOW",
+          "cvss": 3.7,
+          "aliases": [
+            "CVE-2026-110095"
+          ],
+          "fixed_versions": [
+            "2.4.8",
+            "3.1.9",
+            "4.2.3"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-110095"
+        }
+      ],
+      "evidence": [],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "transitive",
+      "via": [
+        "@cyclonedx/cyclonedx-esbuild",
+        "ajv"
+      ]
+    },
+    {
+      "rank": 44,
+      "package": "brace-expansion",
+      "ecosystem": "npm",
+      "version": "5.0.9",
+      "version_source": "lockfile",
+      "manifests": [
+        "package-lock.json"
+      ],
+      "dev": true,
+      "severity": 7.5,
+      "severity_source": "cvss",
+      "usage": "not_imported",
+      "usage_detail": "via typescript-eslint > @typescript-eslint/typescript-estree > minimatch > brace-expansion; typescript-eslint not imported (no import found)",
+      "score": 0.38,
+      "risk": "low",
+      "fixed_version": "5.0.12",
+      "advisories": [
+        {
+          "id": "GHSA-6j4f-fj2g-mc7p",
+          "summary": "brace-expansion: DoS via uncontrolled recursion in parseCommaParts causing stack exhaustion",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2026-102276"
+          ],
+          "fixed_versions": [
+            "1.1.19",
+            "2.1.5",
+            "3.0.7",
+            "5.0.10"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-102276"
+        },
+        {
+          "id": "GHSA-q2hr-2g5m-vwhr",
+          "summary": "brace-expansion: Quadratic-time expansion of the `{a},b}` rewrite causes CPU denial of service",
+          "severity": "MODERATE",
+          "cvss": 5.3,
+          "aliases": [
+            "CVE-2026-102277"
+          ],
+          "fixed_versions": [
+            "1.1.21",
+            "2.1.7",
+            "3.0.9",
+            "5.0.12"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-102277"
+        },
+        {
+          "id": "GHSA-qhr7-859c-m2p7",
+          "summary": "brace-expansion: DoS via uncontrolled recursion on nested brace groups causing stack exhaustion",
+          "severity": "HIGH",
+          "cvss": 7.5,
+          "aliases": [
+            "CVE-2026-102278"
+          ],
+          "fixed_versions": [
+            "1.1.20",
+            "2.1.6",
+            "3.0.8",
+            "5.0.11"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-102278"
+        }
+      ],
+      "evidence": [],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "transitive",
+      "via": [
+        "typescript-eslint",
+        "@typescript-eslint/typescript-estree",
+        "minimatch"
+      ]
+    },
+    {
+      "rank": 45,
+      "package": "@tootallnate/once",
+      "ecosystem": "npm",
+      "version": "1.1.2",
+      "version_source": "lockfile",
+      "manifests": [
+        "package-lock.json"
+      ],
+      "dev": false,
+      "severity": 3.3,
+      "severity_source": "cvss",
+      "usage": "not_imported",
+      "usage_detail": "via sqlite3 > node-gyp > make-fetch-happen > http-proxy-agent > @tootallnate/once; sqlite3 not imported (no import found)",
+      "score": 0.33,
+      "risk": "low",
+      "fixed_version": "2.0.1",
+      "advisories": [
+        {
+          "id": "GHSA-vpq2-c234-7xj6",
+          "summary": "@tootallnate/once vulnerable to Incorrect Control Flow Scoping",
+          "severity": "LOW",
+          "cvss": 3.3,
+          "aliases": [
+            "CVE-2026-3449"
+          ],
+          "fixed_versions": [
+            "2.0.1",
+            "3.0.1"
+          ],
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-3449"
+        }
+      ],
+      "evidence": [],
+      "calls_advisory_function": false,
+      "fix_note": null,
+      "dependency": "transitive",
+      "via": [
+        "sqlite3",
+        "node-gyp",
+        "make-fetch-happen",
+        "http-proxy-agent"
+      ]
+    }
+  ],
+  "other_updates": [
+    {
+      "package": "@ai-sdk/openai-compatible",
+      "ecosystem": "npm",
+      "version": "2.0.63",
+      "latest": "3.0.96",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@angular/animations",
+      "ecosystem": "npm",
+      "version": "22.2.3",
+      "latest": "22.3.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@angular/build",
+      "ecosystem": "npm",
+      "version": "22.2.3",
+      "latest": "22.3.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@angular/cdk",
+      "ecosystem": "npm",
+      "version": "22.2.3",
+      "latest": "22.3.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@angular/cli",
+      "ecosystem": "npm",
+      "version": "22.2.3",
+      "latest": "22.3.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@angular/common",
+      "ecosystem": "npm",
+      "version": "22.2.3",
+      "latest": "22.3.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@angular/compiler",
+      "ecosystem": "npm",
+      "version": "22.2.3",
+      "latest": "22.3.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@angular/compiler-cli",
+      "ecosystem": "npm",
+      "version": "22.2.3",
+      "latest": "22.3.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@angular/core",
+      "ecosystem": "npm",
+      "version": "22.2.3",
+      "latest": "22.3.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@angular/forms",
+      "ecosystem": "npm",
+      "version": "22.2.3",
+      "latest": "22.3.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@angular/language-service",
+      "ecosystem": "npm",
+      "version": "22.2.3",
+      "latest": "22.3.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@angular/material",
+      "ecosystem": "npm",
+      "version": "22.2.3",
+      "latest": "22.3.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@angular/platform-browser",
+      "ecosystem": "npm",
+      "version": "22.2.3",
+      "latest": "22.3.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@angular/router",
+      "ecosystem": "npm",
+      "version": "22.2.3",
+      "latest": "22.3.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@codemirror/merge",
+      "ecosystem": "npm",
+      "version": "6.12.2",
+      "latest": "6.13.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@eslint/js",
+      "ecosystem": "npm",
+      "version": "9.33.0",
+      "latest": "10.0.1",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@eslint/js",
+      "ecosystem": "npm",
+      "version": "9.39.5",
+      "latest": "10.0.1",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@fortawesome/fontawesome-svg-core",
+      "ecosystem": "npm",
+      "version": "1.2.36",
+      "latest": "7.3.1",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@fortawesome/free-brands-svg-icons",
+      "ecosystem": "npm",
+      "version": "5.15.4",
+      "latest": "7.3.1",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@fortawesome/free-regular-svg-icons",
+      "ecosystem": "npm",
+      "version": "5.15.4",
+      "latest": "7.3.1",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@fortawesome/free-solid-svg-icons",
+      "ecosystem": "npm",
+      "version": "5.15.4",
+      "latest": "7.3.1",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@ngx-translate/core",
+      "ecosystem": "npm",
+      "version": "17.0.0",
+      "latest": "18.1.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@ngx-translate/http-loader",
+      "ecosystem": "npm",
+      "version": "17.0.0",
+      "latest": "18.1.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@simplewebauthn/server",
+      "ecosystem": "npm",
+      "version": "14.0.3",
+      "latest": "14.1.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/config",
+      "ecosystem": "npm",
+      "version": "3.3.5",
+      "latest": "4.4.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/diff",
+      "ecosystem": "npm",
+      "version": "7.0.2",
+      "latest": "8.0.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/express",
+      "ecosystem": "npm",
+      "version": "4.17.25",
+      "latest": "5.0.6",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/express-jwt",
+      "ecosystem": "npm",
+      "version": "6.0.4",
+      "latest": "7.4.4",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/express-serve-static-core",
+      "ecosystem": "npm",
+      "version": "4.19.9",
+      "latest": "5.1.3",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@types/i18n",
+      "ecosystem": "npm",
+      "version": "0.12.0",
+      "latest": "0.13.12",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/js-yaml",
+      "ecosystem": "npm",
+      "version": "3.12.10",
+      "latest": "4.0.9",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/jsonwebtoken",
+      "ecosystem": "npm",
+      "version": "8.5.9",
+      "latest": "9.0.10",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/jwt-decode",
+      "ecosystem": "npm",
+      "version": "2.2.1",
+      "latest": "3.1.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@types/lodash",
+      "ecosystem": "npm",
+      "version": "4.17.24",
+      "latest": "4.17.28",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/multer",
+      "ecosystem": "npm",
+      "version": "1.4.13",
+      "latest": "2.3.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/node",
+      "ecosystem": "npm",
+      "version": "26.6.5",
+      "latest": "26.6.11",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@types/node",
+      "ecosystem": "npm",
+      "version": "26.1.2",
+      "latest": "26.6.11",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/pdfkit",
+      "ecosystem": "npm",
+      "version": "0.10.6",
+      "latest": "0.17.7",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/sanitize-html",
+      "ecosystem": "npm",
+      "version": "1.27.2",
+      "latest": "2.16.2",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/semver",
+      "ecosystem": "npm",
+      "version": "7.7.1",
+      "latest": "7.8.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/sequelize",
+      "ecosystem": "npm",
+      "version": "4.28.20",
+      "latest": "6.12.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "@types/socket.io-client",
+      "ecosystem": "npm",
+      "version": "1.4.36",
+      "latest": "3.0.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@vitest/coverage-v8",
+      "ecosystem": "npm",
+      "version": "4.1.12",
+      "latest": "5.1.2",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "@wagmi/core",
+      "ecosystem": "npm",
+      "version": "0.5.8",
+      "latest": "3.6.9",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "ai",
+      "ecosystem": "npm",
+      "version": "6.0.238",
+      "latest": "7.0.184",
+      "manifest": "package.json"
+    },
+    {
+      "package": "angular-eslint",
+      "ecosystem": "npm",
+      "version": "22.6.0",
+      "latest": "22.8.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "angularx-qrcode",
+      "ecosystem": "npm",
+      "version": "21.0.5",
+      "latest": "22.0.1",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "beercss",
+      "ecosystem": "npm",
+      "version": "4.0.23",
+      "latest": "5.0.3",
+      "manifest": "package.json"
+    },
+    {
+      "package": "concurrently",
+      "ecosystem": "npm",
+      "version": "5.3.0",
+      "latest": "10.0.7",
+      "manifest": "package.json"
+    },
+    {
+      "package": "config",
+      "ecosystem": "npm",
+      "version": "3.3.12",
+      "latest": "5.0.1",
+      "manifest": "package.json"
+    },
+    {
+      "package": "eslint",
+      "ecosystem": "npm",
+      "version": "9.39.5",
+      "latest": "10.16.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "ethers",
+      "ecosystem": "npm",
+      "version": "5.8.0",
+      "latest": "6.17.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "express",
+      "ecosystem": "npm",
+      "version": "4.22.2",
+      "latest": "5.3.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "express-rate-limit",
+      "ecosystem": "npm",
+      "version": "7.5.1",
+      "latest": "8.7.5",
+      "manifest": "package.json"
+    },
+    {
+      "package": "express-robots-txt",
+      "ecosystem": "npm",
+      "version": "0.5.0",
+      "latest": "1.0.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "flag-icons",
+      "ecosystem": "npm",
+      "version": "6.15.0",
+      "latest": "7.6.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "globals",
+      "ecosystem": "npm",
+      "version": "17.8.0",
+      "latest": "17.14.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "helmet",
+      "ecosystem": "npm",
+      "version": "4.6.0",
+      "latest": "8.3.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "html-entities",
+      "ecosystem": "npm",
+      "version": "1.4.0",
+      "latest": "2.6.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "i18n",
+      "ecosystem": "npm",
+      "version": "0.11.1",
+      "latest": "0.15.4",
+      "manifest": "package.json"
+    },
+    {
+      "package": "jsdom",
+      "ecosystem": "npm",
+      "version": "29.1.1",
+      "latest": "31.0.1",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "libxml2-wasm",
+      "ecosystem": "npm",
+      "version": "0.7.1",
+      "latest": "0.7.2",
+      "manifest": "package.json"
+    },
+    {
+      "package": "neostandard",
+      "ecosystem": "npm",
+      "version": "0.13.0",
+      "latest": "0.14.1",
+      "manifest": "package.json"
+    },
+    {
+      "package": "ng2-file-upload",
+      "ecosystem": "npm",
+      "version": "10.0.0",
+      "latest": "12.0.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "nyc",
+      "ecosystem": "npm",
+      "version": "15.1.0",
+      "latest": "18.0.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "otplib",
+      "ecosystem": "npm",
+      "version": "13.4.1",
+      "latest": "13.6.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "pdfkit",
+      "ecosystem": "npm",
+      "version": "0.11.0",
+      "latest": "0.21.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "proxy-agent",
+      "ecosystem": "npm",
+      "version": "8.0.2",
+      "latest": "8.0.3",
+      "manifest": "package.json"
+    },
+    {
+      "package": "sanitize-filename",
+      "ecosystem": "npm",
+      "version": "1.6.4",
+      "latest": "1.6.5",
+      "manifest": "package.json"
+    },
+    {
+      "package": "sass",
+      "ecosystem": "npm",
+      "version": "1.105.2",
+      "latest": "1.108.2",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "semver",
+      "ecosystem": "npm",
+      "version": "7.8.5",
+      "latest": "7.8.6",
+      "manifest": "package.json"
+    },
+    {
+      "package": "snarkdown",
+      "ecosystem": "npm",
+      "version": "1.2.2",
+      "latest": "2.0.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "sqlite3",
+      "ecosystem": "npm",
+      "version": "5.1.7",
+      "latest": "6.0.1",
+      "manifest": "package.json"
+    },
+    {
+      "package": "stylelint",
+      "ecosystem": "npm",
+      "version": "16.26.1",
+      "latest": "18.1.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "stylelint-config-sass-guidelines",
+      "ecosystem": "npm",
+      "version": "12.1.0",
+      "latest": "13.0.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "stylelint-scss",
+      "ecosystem": "npm",
+      "version": "6.14.0",
+      "latest": "7.5.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "supertest",
+      "ecosystem": "npm",
+      "version": "7.2.2",
+      "latest": "7.3.2",
+      "manifest": "package.json"
+    },
+    {
+      "package": "tslib",
+      "ecosystem": "npm",
+      "version": "2.8.1",
+      "latest": "2.9.1",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "tsx",
+      "ecosystem": "npm",
+      "version": "4.23.1",
+      "latest": "4.23.15",
+      "manifest": "package.json"
+    },
+    {
+      "package": "typescript",
+      "ecosystem": "npm",
+      "version": "6.0.3",
+      "latest": "7.0.2",
+      "manifest": "package.json"
+    },
+    {
+      "package": "typescript-eslint",
+      "ecosystem": "npm",
+      "version": "8.71.2",
+      "latest": "8.74.0",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "typescript-eslint",
+      "ecosystem": "npm",
+      "version": "8.65.0",
+      "latest": "8.74.0",
+      "manifest": "package.json"
+    },
+    {
+      "package": "vitest",
+      "ecosystem": "npm",
+      "version": "4.1.12",
+      "latest": "5.1.2",
+      "manifest": "frontend/package.json"
+    },
+    {
+      "package": "zone.js",
+      "ecosystem": "npm",
+      "version": "0.15.1",
+      "latest": "0.16.3",
+      "manifest": "frontend/package.json"
+    }
+  ],
+  "unchecked": []
+}

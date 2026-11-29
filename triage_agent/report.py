@@ -12,9 +12,25 @@ from .rank import major_bump
 USAGE_LABEL = {"imported": "imported", "unknown": "unknown", "not_imported": "not imported"}
 
 
+LEGEND = ("From: lockfile = installed version from a lockfile; pinned = exact in the manifest; "
+          "range floor = no lockfile, so the lowest version the range allows.\n"
+          "Dep: direct, or via <the direct dependency that installs it>.\n"
+          "Score = severity x usage (imported 1.0, unknown 0.6, tests only 0.4, not imported 0.2)"
+          " x 0.5 for transitive x 0.5 for dev.\n"
+          "Calls it? = your app code calls a function the advisory names.")
+SOURCE_LABEL = {"pinned": "pinned", "lockfile": "lockfile", "range_min": "range floor"}
+
+
 def _version(r: Ranked) -> str:
-    v = r.version or "?"
-    return v + "~" if r.version_source == "range_min" else v
+    return r.version or "?"
+
+
+def _source(r: Ranked) -> str:
+    return SOURCE_LABEL.get(r.version_source or "", "?")
+
+
+def _dep(r: Ranked) -> str:
+    return "direct" if r.dependency == "direct" else f"via {r.via[0]}" if r.via else "transitive"
 
 
 def _usage(r: Ranked) -> str:
@@ -28,10 +44,18 @@ def _fix(r: Ranked) -> str:
 
 
 def summary_line(rows: list[Ranked]) -> str:
-    counts = {k: sum(1 for r in rows if r.usage == k) for k in ("imported", "unknown", "not_imported")}
+    direct = [r for r in rows if r.dependency == "direct"]
+    trans = [r for r in rows if r.dependency != "direct"]
+    counts = {k: sum(1 for r in direct if r.usage == k) for k in ("imported", "unknown", "not_imported")}
     n = len(rows)
-    return (f"{n} vulnerable package{'s' if n != 1 else ''}: {counts['imported']} imported by your code, "
-            f"{counts['unknown']} unknown, {counts['not_imported']} not imported.")
+    out = (f"{n} vulnerable package{'s' if n != 1 else ''}"
+           + (f" ({len(direct)} direct, {len(trans)} transitive)" if trans else "")
+           + f": {counts['imported']}{' direct' if trans else ''} imported by your code, "
+           f"{counts['unknown']} unknown, {counts['not_imported']} not imported.")
+    if trans:
+        via_imported = sum(1 for r in trans if r.usage == "imported")
+        out += f" {via_imported} of the transitive ones come in through a package your code imports."
+    return out
 
 
 def _header(meta: dict) -> list[str]:
@@ -70,14 +94,12 @@ def to_text(rows: list[Ranked], meta: dict, other_updates: list[dict], details: 
     else:
         lines += [summary_line(rows), ""]
         lines += _table(
-            ["#", "Package", "Version", "Severity", "Usage", "Calls it?", "Score", "Risk", "Fix"],
-            [[str(r.rank), f"{r.package}{' (dev)' if r.dev else ''}", _version(r), f"{r.severity:.1f}",
-              _usage(r), "yes" if r.calls_advisory_function else "", f"{r.score:.2f}", r.risk, _fix(r)]
+            ["#", "Package", "Version", "From", "Dep", "Severity", "Usage", "Calls it?", "Score", "Risk", "Fix"],
+            [[str(r.rank), f"{r.package}{' (dev)' if r.dev else ''}", _version(r), _source(r), _dep(r),
+              f"{r.severity:.1f}", _usage(r), "yes" if r.calls_advisory_function else "", f"{r.score:.2f}",
+              r.risk, _fix(r)]
              for r in rows])
-        lines += ["", "~ = lowest version the range allows (lockfiles aren't read yet). "
-                      "Score = severity x usage (imported 1.0, unknown 0.6, tests only 0.4, not imported 0.2)"
-                      " x 0.5 for dev dependencies.",
-                  "Calls it? = your app code calls a function the advisory names."]
+        lines += ["", LEGEND]
         detailed = [r for r in rows[:details] if r.evidence or r.fix_note]
         if detailed:
             lines += ["", f"Details for the top {min(details, len(rows))} (all findings are in the JSON output)"]
@@ -104,14 +126,13 @@ def to_markdown(rows: list[Ranked], meta: dict, other_updates: list[dict]) -> st
             lines.append("No known vulnerabilities.")
         return "\n".join(lines) + "\n"
     lines += [summary_line(rows), "",
-              "| # | Package | Version | Severity | Usage | Calls it? | Score | Risk | Fix |",
-              "|---|---|---|---|---|---|---|---|---|"]
+              "| # | Package | Version | From | Dep | Severity | Usage | Calls it? | Score | Risk | Fix |",
+              "|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
         lines.append(f"| {r.rank} | {_cell(r.package)} ({r.ecosystem}){' dev' if r.dev else ''} | {_version(r)} "
-                     f"| {r.severity:.1f} | {_cell(_usage(r))} | {'yes' if r.calls_advisory_function else ''} "
+                     f"| {_source(r)} | {_cell(_dep(r))} | {r.severity:.1f} | {_cell(_usage(r))} | {'yes' if r.calls_advisory_function else ''} "
                      f"| {r.score:.2f} | {r.risk} | {_fix(r)} |")
-    lines += ["", "`~` = lowest version the range allows. Score = severity x usage weight x 0.5 for dev deps. "
-                  "Calls it? = app code calls a function the advisory names.", ""]
+    lines += ["", LEGEND, ""]
     for r in rows:
         if not (r.evidence or r.fix_note):
             continue
