@@ -600,7 +600,7 @@ def mark_required_by(root: Path, findings: list, max_depth: int = 3) -> None:
         return status[key]
 
     for f in findings:
-        if not f.usage or f.usage["status"] != "not_imported":
+        if not f.usage or f.usage["status"] != "not_imported" or f.dependency.transitive:
             continue
         eco = f.dependency.ecosystem
         frontier, seen, chain, how = [(_canon(eco, f.dependency.name), [])], set(), None, None
@@ -626,3 +626,33 @@ def mark_required_by(root: Path, findings: list, max_depth: int = 3) -> None:
             f.usage["status"] = "unknown"
             f.usage["reason"] = f"not imported, but required by {via}, which your code {how}"
             f.usage["required_by"] = chain
+
+
+# ---------------------------------------------------------------- transitive npm deps (from a lockfile)
+
+_PARENT_CACHE: dict[tuple[str, str, str], dict] = {}
+
+
+def transitive_usage(root: Path, dep: Dependency, own: dict) -> dict:
+    """Usage for a package that only a lockfile lists. If your code imports it anyway, that
+    import counts as is, unless this copy is nested under another package (your import loads a
+    different copy). Otherwise it borrows the usage of the direct dep that pulls it in
+    (`dep.via[0]`), marked `transitive` so rank.py can weight it down."""
+    chain = " > ".join(dep.via + [dep.name])
+    if own["status"] == "imported" and dep.hoisted:
+        own["reason"] += f" (imported directly, though only installed as {chain})"
+        return own
+    parent_manifest = Path(dep.manifest).with_name("package.json").as_posix()
+    key = (str(root), parent_manifest, dep.via[0])
+    if key not in _PARENT_CACHE:
+        parent = Dependency(dep.via[0], dep.ecosystem, None, "", parent_manifest)
+        _PARENT_CACHE[key] = find_usage(root, parent).to_dict()
+    p = _PARENT_CACHE[key]
+    return {**p, "transitive": True, "package": dep.name,
+            "reason": f"via {chain}; {dep.via[0]} {_short(p)}"}
+
+
+def _short(u: dict) -> str:
+    if u["status"] == "imported":
+        return "imported" + ("" if u["reason"].startswith("imported") else f" ({u['reason']})")
+    return u["status"].replace("_", " ") + (f" ({u['reason']})" if u.get("reason") else "")

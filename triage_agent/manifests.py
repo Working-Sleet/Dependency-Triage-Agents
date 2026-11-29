@@ -1,9 +1,9 @@
 """Find and parse dependency manifests in a repository.
 
 Supports package.json (npm: dependencies and devDependencies) and requirements*.txt
-(PyPI). Lockfiles are not read, so a version range is checked at the lowest version it
-allows (`^4.17.15` -> 4.17.15, `>=2.0,<3` -> 2.0) and marked `range_min`. That is the
-worst case the manifest permits; the installed version may be newer.
+(PyPI). Without a lockfile (see lockfiles.py), a version range is checked at the lowest
+version it allows (`^4.17.15` -> 4.17.15, `>=2.0,<3` -> 2.0) and marked `range_min`, shown as
+"range floor". That is the worst case the manifest permits; the installed version may be newer.
 """
 from __future__ import annotations
 
@@ -28,6 +28,9 @@ def find_manifests(root: Path) -> list[Path]:
             continue
         if path.name == "package.json" or re.fullmatch(r"requirements.*\.txt", path.name):
             found.append(path)
+        elif (path.name == "pyproject.toml" and (path.parent / "poetry.lock").is_file()
+              and not any(path.parent.glob("requirements*.txt"))):
+            found.append(path)  # a poetry project with no requirements file
     return found
 
 
@@ -157,11 +160,28 @@ def parse_requirements(path: Path, root: Path) -> list[Dependency]:
     return deps
 
 
-def scan(root: Path) -> list[Dependency]:
+def scan(root: Path, lockfiles: bool = True, transitive: bool = True) -> list[Dependency]:
+    """Direct deps from every manifest. With `lockfiles`, exact versions come from
+    package-lock.json / poetry.lock / fully pinned requirements files where they exist, and
+    (with `transitive`) the npm packages those lockfiles install are added as transitive deps."""
+    from . import lockfiles as lf
+
     deps: list[Dependency] = []
+    package_jsons = []
     for path in find_manifests(root):
         if path.name == "package.json":
             deps.extend(parse_package_json(path, root))
+            package_jsons.append(path)
+        elif path.name == "pyproject.toml":
+            deps.extend(lf.poetry_project_deps(path, root))
         else:
             deps.extend(parse_requirements(path, root))
-    return deps
+    if not lockfiles:
+        return deps
+    extra: list[Dependency] = []
+    for pj in package_jsons:
+        found = lf.apply_package_lock(deps, pj, root)
+        if transitive:
+            extra += found
+    lf.apply_python_locks(deps, root)
+    return deps + extra

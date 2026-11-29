@@ -1,5 +1,53 @@
 # Results on 3 public repos
 
+## Lockfile results (2026-11-29)
+
+Both repos ship a `package-lock.json` (juice-shop: v3 at the root and in `frontend/`;
+NodeGoat: v2). "Before" is the tool without lockfile support (direct deps at the range floor),
+"after" reads the installed versions and adds the transitive packages the lockfiles install.
+Both were run with `--no-llm` in the cloud against the OSV.dev data export, because the OSV API
+is blocked there; the juice-shop "before" count (20) matches Ahmad's live run above.
+juice-shop at `bbcf269` (2026-11-28), NodeGoat at `c5cb68a`. Full output:
+[results/lockfile/juice-shop.json](results/lockfile/juice-shop.json),
+[results/lockfile/nodegoat.json](results/lockfile/nodegoat.json).
+
+| Repo | Vulnerable before | Vulnerable after | Direct after | Transitive after | Transitive via an imported package |
+|---|---|---|---|---|---|
+| juice-shop | 20 | 45 | 13 | 32 | 19 |
+| NodeGoat | 7 | 131 | 8 | 123 | 24 |
+
+Risk counts, before -> after: juice-shop 3 critical / 9 high / 4 medium / 4 low ->
+2 / 7 / 8 / 28; NodeGoat 0 / 4 / 2 / 1 -> 0 / 4 / 4 / 123. The extra rows are almost all
+`low`, because a transitive package borrows its parent's usage at half weight (and 89 of
+NodeGoat's 123 are dev-only, e.g. under nodemon, grunt and zaproxy).
+
+What changed rank:
+
+- **juice-shop: 7 direct findings went away** because the installed version is already fixed:
+  sequelize (was #1, critical: floor 6.37.3, installed 6.37.8), @angular/common (#5) and
+  @angular/router (#6) (floor 22.0.1, installed 22.2.3), lodash-es (#4: 4.17.21 -> 4.18.1),
+  @angular/core (#14), vitest (#17), @angular/compiler (#20). The other 13 direct findings stay,
+  each moving up 1-3 places (jsonwebtoken #2 -> #1, express-jwt #7 -> #4, js-yaml #8 -> #5).
+- **juice-shop: new transitive rows near the top.** jws 0.2.6 (installed by jsonwebtoken) is #3,
+  high, at full weight because `lib/insecurity.ts` requires `jws` itself. The old jsonwebtoken
+  0.1.0 nested under express-jwt is #13 (medium, 9.5 x 0.5): your `require("jsonwebtoken")` loads
+  the top-level 0.4.0, so the nested copy only gets express-jwt's usage at half weight.
+  crypto-js via pdfkit, lodash 2.4.2 via sanitize-html and proxy-addr via express follow at 4.55.
+- **NodeGoat: the top 6 don't change** (mongodb, body-parser, marked, swig, express, underscore),
+  though 4 now show the installed version (mongodb 2.1.18 -> 2.2.36, body-parser 1.15.1 -> 1.18.3,
+  express 4.13.4 -> 4.16.4, underscore 1.8.3 -> 1.9.1) with the same advisories.
+  bson 1.0.9 via mongodb (#7, 4.9) and proxy-addr via express (#8) are the highest transitive ones.
+- **NodeGoat: one new direct finding.** async `^2.0.0-rc.4` had a pre-release floor that OSV
+  doesn't flag; the installed 2.6.1 is vulnerable (dev, test-only: #29, 1.56). grunt drops from
+  #7 to #20 only because transitive rows with higher scores now sit above it.
+- pygoat and DefectDojo 2.0.0 don't change: pygoat has no lockfile (its requirements are already
+  pinned), and DefectDojo's frontend uses `yarn.lock`, which isn't read yet.
+
+Fixed while running these: a package that only a dev dependency installs counts as dev even
+when the lockfile marks it `optional` rather than `dev` (fsevents under nodemon), a nested copy
+of a package isn't credited with your code's import of the top-level copy, and a transitive
+package imported only by tests keeps the 0.4 test weight.
+
 ## Headline numbers (live runs, 2026-11-28)
 
 All three ran on Ahmad's machine against the live OSV API with

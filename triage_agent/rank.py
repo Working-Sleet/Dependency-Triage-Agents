@@ -7,6 +7,7 @@ score = severity x usage weight x dev factor
   MODERATE 5.5, LOW 2.0; no label at all: 5.0).
 - usage weight: imported 1.0 > unknown 0.6 (also an import whose names are never used)
   > imported only by tests 0.4 > not imported 0.2.
+- transitive factor: 0.5 for npm packages found only in package-lock.json (see TRANSITIVE_FACTOR).
 - dev factor: 0.5 for devDependencies, requirements-dev style files, and packages only named
   by dev tooling (CI workflows, pre-commit, test scripts); else 1.0.
 
@@ -24,6 +25,13 @@ from .models import Finding, Ranked
 
 USAGE_WEIGHT = {"imported": 1.0, "imported_unused": 0.6, "unknown": 0.6, "test_only": 0.4, "not_imported": 0.2}
 DEV_FACTOR = 0.5
+# A transitive package can't be imported by your code; it runs only when a direct dependency
+# calls into it. The row borrows the direct dependency's usage, then halves it: most of what a
+# library does never touches any one of its sub-dependencies, so "your code imports express"
+# is much weaker evidence for qs than for express itself. 0.5 keeps a used transitive critical
+# (9.8 x 1.0 x 0.5 = 4.9) above an unused direct one (9.8 x 0.2 = 1.96). If your code imports
+# the transitive package itself, no factor applies.
+TRANSITIVE_FACTOR = 0.5
 RISKS = ["critical", "high", "medium", "low"]
 RISK_ORDER = {r: i for i, r in enumerate(RISKS)}
 
@@ -75,7 +83,7 @@ def severity(finding: Finding) -> tuple[float, str]:
 def usage_key(usage: dict | None) -> str:
     if not usage:
         return "unknown"
-    if usage["status"] == "imported" and usage.get("reason") == "only in tests":
+    if usage["status"] == "imported" and (usage.get("reason") or "").startswith("only in tests"):
         return "test_only"
     if usage["status"] == "imported" and usage.get("unused"):
         return "imported_unused"
@@ -106,16 +114,22 @@ def _merge(findings: list[Finding]) -> list[list[Finding]]:
     return list(groups.values())
 
 
+def usage_weight(f: Finding) -> float:
+    w = USAGE_WEIGHT[usage_key(f.usage)]
+    return w * TRANSITIVE_FACTOR if (f.usage or {}).get("transitive") else w
+
+
 def rank(findings: list[Finding]) -> list[Ranked]:
     rows = []
     for group in _merge([f for f in findings if f.advisories]):
-        # each manifest's usage is scanned in its own folder; the row shows the strongest one
-        f = max(group, key=lambda g: (USAGE_WEIGHT[usage_key(g.usage)], not g.dependency.dev))
+        # each manifest's usage is scanned in its own folder; the row shows the strongest one,
+        # and a package that is direct anywhere counts as direct
+        f = max(group, key=lambda g: (usage_weight(g), not g.dependency.transitive, not g.dependency.dev))
         d = f.dependency
         dev = all(g.dependency.dev or (g.usage or {}).get("dev_tool", False) for g in group)
         sev, sev_source = severity(f)
         ukey = usage_key(f.usage)
-        score = round(sev * USAGE_WEIGHT[ukey] * (DEV_FACTOR if dev else 1.0), 2)
+        score = round(sev * usage_weight(f) * (DEV_FACTOR if dev else 1.0), 2)
         hits = advisory_hits(f.usage)
         detail = (f.usage or {}).get("reason") or "usage not checked"
         rows.append(Ranked(
@@ -128,6 +142,7 @@ def rank(findings: list[Finding]) -> list[Ranked]:
                          "aliases": a.aliases, "fixed_versions": a.fixed_versions, "url": a.url}
                         for a in f.advisories],
             evidence=_evidence(f.usage), calls_advisory_function=bool(hits),
+            dependency="transitive" if d.transitive else "direct", via=d.via or [],
         ))
     rows.sort(key=lambda r: (-r.score, not r.calls_advisory_function, -r.severity, r.package.lower()))
     for i, r in enumerate(rows, 1):

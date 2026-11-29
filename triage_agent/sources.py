@@ -238,9 +238,10 @@ def gather(deps: list[Dependency], client: httpx.Client | None = None, cache: Ca
     own = client is None
     client = client or httpx.Client(timeout=20, follow_redirects=True)
     try:
-        if latest:
+        if latest:  # transitive deps come from a lockfile: no "latest version" or requires lookup needed
+            blank = {"version": None, "requires": []}
             with cf.ThreadPoolExecutor(max_workers=8) as pool:
-                info = list(pool.map(lambda d: registry_info(client, d, cache), deps))
+                info = list(pool.map(lambda d: blank if d.transitive else registry_info(client, d, cache), deps))
         else:
             info = [{"version": None, "requires": []}] * len(deps)
         try:

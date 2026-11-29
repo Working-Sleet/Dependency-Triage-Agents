@@ -60,6 +60,8 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 text = " ".join(a.summary + " " + a.details for a in f.advisories)
                 f.usage = reachability.find_usage(root, f.dependency, text).to_dict()
+                if f.dependency.transitive:
+                    f.usage = reachability.transitive_usage(root, f.dependency, f.usage)
 
     if not args.no_reachability:
         reachability.mark_required_by(root, findings)

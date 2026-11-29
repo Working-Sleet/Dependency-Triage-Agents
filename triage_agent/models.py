@@ -11,8 +11,21 @@ class Dependency:
     spec: str  # the raw requirement as written in the manifest
     manifest: str  # path relative to the repo root
     dev: bool = False
-    # "pinned" (exact version) or "range_min" (lowest version the range allows; no lockfile is read)
+    # "pinned" (exact in the manifest), "lockfile" (installed version from a lockfile) or
+    # "range_min" (lowest version the range allows: the "range floor", used when there's no lockfile)
     version_source: str | None = None
+    # transitive npm deps only: the chain from a direct dep to this package's parent,
+    # e.g. ["express", "body-parser"] for qs. None for direct deps.
+    via: list[str] | None = None
+    locked_by: str | None = None  # Python: the lockfile or pinned requirements file the version came from
+    # transitive npm deps only: installed at the top of node_modules, so `require("name")` in your
+    # code loads this copy. A copy nested under another package (node_modules/a/node_modules/name)
+    # can't be what your code imports.
+    hoisted: bool = True
+
+    @property
+    def transitive(self) -> bool:
+        return bool(self.via)
 
 
 @dataclass
@@ -53,7 +66,7 @@ class Ranked:
     package: str
     ecosystem: str
     version: str | None
-    version_source: str | None
+    version_source: str | None  # "pinned", "lockfile" or "range_min" (shown as "range floor")
     manifests: list[str]
     dev: bool
     severity: float  # 0-10: highest CVSS among the package's advisories (or a stand-in from the label)
@@ -67,6 +80,8 @@ class Ranked:
     evidence: list[str] = field(default_factory=list)  # "path:line: code"
     calls_advisory_function: bool = False
     fix_note: str | None = None  # written by Claude after ranking; None with --no-llm
+    dependency: str = "direct"  # "direct" or "transitive" (installed by another package, from a lockfile)
+    via: list[str] = field(default_factory=list)  # transitive: chain from the direct dep, e.g. ["express", "body-parser"]
 
     def to_dict(self) -> dict:
         return asdict(self)

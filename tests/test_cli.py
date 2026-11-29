@@ -162,7 +162,7 @@ def test_markdown_report(fake_osv, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     cli.main([str(NODE_REPO), "--no-llm", "--markdown", "r.md"])
     md = (tmp_path / "r.md").read_text()
-    assert "| 1 | lodash (npm) | 4.17.15~ |" in md and "### 1. lodash" in md and "_.template(" in md
+    assert "| 1 | lodash (npm) | 4.17.15 | range floor | direct |" in md and "### 1. lodash" in md and "_.template(" in md
 
 
 def test_model_env_var_sets_the_default(monkeypatch):
