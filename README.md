@@ -7,6 +7,8 @@
 
 ![triage ranking Juice Shop's vulnerable dependencies](docs/demo.gif)
 
+*Juice Shop with its lockfile: 45 vulnerable packages, 32 of them transitive. The table below is the manifest-only run.*
+
 `triage` finds a repo's vulnerable npm and PyPI dependencies, checks whether your code imports
 each one (with `file:line` evidence), and ranks them so the ones that matter come first. The
 ranking is deterministic. Claude can optionally add a short fix note to the top findings.
@@ -60,8 +62,9 @@ critical) and found **32 vulnerable transitive packages** that the manifest alon
 ## Limitations
 
 - **Imported is not reachable.** "Imported" means your code loads the package, not that it calls
-  the vulnerable function. On Juice Shop 17 of 20 are imported, but an earlier Claude review judged
-  only 7 of 19 reachable, so the imported count is an upper bound.
+  the vulnerable function. On Juice Shop 17 of 20 are imported, but in an earlier keyed run (an
+  older tool version that found 19 vulnerable packages on an older Juice Shop checkout) Claude
+  judged only 7 of the 19 reachable. So the imported count is an upper bound.
 - **`yarn.lock` isn't read yet** (nor `pnpm-lock.yaml`, `uv.lock` or package-lock v1). Without a
   lockfile, a range like `^4.17.15` is checked at its lowest allowed version ("range floor").
 - **Templates aren't scanned.** Browser libraries loaded from HTML (DefectDojo's moment, jszip,
@@ -80,7 +83,7 @@ critical) and found **32 vulnerable transitive packages** that the manifest alon
 | `--markdown FILE` | write a Markdown report |
 | `--no-llm` | skip the fix notes, so no API key is needed. **The ranking is identical either way.** |
 | `--top N` | how many top findings get a Claude fix note (default 5) |
-| `--model` | `opus` (default), `sonnet`, `haiku` or a full model id. `DEP_TRIAGE_MODEL` sets the default |
+| `--model` | `sonnet` (default), `opus` (strongest, priciest), `haiku` (cheapest) or a full model id. `DEP_TRIAGE_MODEL` sets the default |
 | `--cache-dir DIR`, `--no-cache` | where OSV and registry responses are cached (default `.cache`, one day) |
 | `--fail-on RISK` | exit 1 if anything is at or above `critical`/`high`/`medium`/`low` (for CI) |
 

@@ -10,9 +10,9 @@ import json
 
 from .models import Ranked
 
-# Opus 5.5 is the default. Fix notes are a light task, so for cheap test runs set
-# DEP_TRIAGE_MODEL=haiku or pass --model haiku.
-MODEL = "claude-opus-5-5"
+# Sonnet 5.5 is the default: fix notes are a light task, so it keeps a first try cheap.
+# Pass --model opus for the strongest notes, or --model haiku (or DEP_TRIAGE_MODEL=haiku) for the cheapest.
+MODEL = "claude-sonnet-5-5"
 MODEL_ALIASES = {"sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5", "haiku": "claude-haiku-5-5"}
 # Haiku has no server-side refusal fallback; sending `fallbacks` to it would be rejected.
 _NO_SERVER_FALLBACK = {"claude-haiku-5-5"}

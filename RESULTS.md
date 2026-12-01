@@ -73,7 +73,7 @@ are copied from those runs' output.
 
 - **"Imported" is not "reachable" (over-counting Y).** Juice Shop has 17 of 20 imported, but some
   of the evidence is ordinary use that doesn't touch the vulnerable feature, such as Angular's
-  `RouterModule.forRoot`. An earlier keyed Claude run judged only 7 of 19 reachable. So Y is an
+  `RouterModule.forRoot`. An earlier keyed Claude run (older tool version and Juice Shop checkout, 19 vulnerable at the time) judged only 7 of those 19 reachable. So Y is an
   upper bound on what really matters.
 - **"Calls it?" is noisy on big frameworks.** Django matches `HttpResponse()` and
   `forms.CharField(...)`, because its 21 to 96 advisories name many functions.

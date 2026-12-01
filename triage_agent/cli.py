@@ -19,7 +19,7 @@ def build_parser() -> argparse.ArgumentParser:
                    help="skip Claude's fix notes, so no API key is needed (the ranking is the same either way)")
     p.add_argument("--top", type=int, default=5, help="how many top findings get a Claude fix note (default 5)")
     p.add_argument("--model", default=os.environ.get("DEP_TRIAGE_MODEL") or notes.MODEL,
-                   help="opus (default), sonnet, haiku (cheapest), or a full model id. "
+                   help="sonnet (default), opus (strongest, priciest), haiku (cheapest), or a full model id. "
                         "Env var DEP_TRIAGE_MODEL sets the default.")
     p.add_argument("--effort", default="low", choices=["low", "medium", "high", "xhigh", "max"])
     p.add_argument("--cache-dir", default=".cache", help="where OSV/registry responses are cached (default .cache)")

@@ -95,7 +95,7 @@ def test_claude_writes_notes_but_never_changes_the_ranking(fake_osv, tmp_path, m
         "Upgrade lodash to 4.17.21; you call _.template.", "Upgrade express to 4.19.2.", None]
     sent = json.loads(fake.calls[0]["messages"][0]["content"].split("\n", 1)[1])
     assert [p["package"] for p in sent] == ["lodash", "express"]  # only the top 2
-    assert b["meta"]["fix_notes_by"] == "claude-opus-5-5"
+    assert b["meta"]["fix_notes_by"] == "claude-sonnet-5-5"
 
 
 def test_notes_request_shape():
@@ -105,7 +105,7 @@ def test_notes_request_shape():
                  "1 file", 7.2, "high", "4.17.21", [{"id": "X", "summary": "s", "severity": "HIGH"}])
     notes.write_fix_notes([row], client=fake)
     kw = fake.calls[0]
-    assert kw["model"] == "claude-opus-5-5" and kw["fallbacks"] == "default"
+    assert kw["model"] == "claude-sonnet-5-5" and kw["fallbacks"] == "default"
     assert kw["output_config"]["format"]["type"] == "json_schema"
     notes.write_fix_notes([row], client=fake, model="haiku")
     assert fake.calls[1]["model"] == "claude-haiku-5-5" and "fallbacks" not in fake.calls[1]
@@ -168,7 +168,7 @@ def test_model_env_var_sets_the_default(monkeypatch):
     monkeypatch.setenv("DEP_TRIAGE_MODEL", "haiku")
     assert cli.build_parser().parse_args([]).model == "haiku"
     monkeypatch.delenv("DEP_TRIAGE_MODEL")
-    assert cli.build_parser().parse_args([]).model == "claude-opus-5-5"
+    assert cli.build_parser().parse_args([]).model == "claude-sonnet-5-5"
 
 
 def test_registry_requires_skips_optional_extras():
