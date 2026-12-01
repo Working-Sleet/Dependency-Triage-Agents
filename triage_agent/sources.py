@@ -180,7 +180,7 @@ def query_osv_batch(pairs: list[tuple[str, str]], client: httpx.Client | None = 
                 if not isinstance(results, list) or len(results) != len(chunk):
                     got = len(results) if isinstance(results, list) else "no"
                     raise OSVError(f"OSV querybatch sent {got} results for {len(chunk)} queries")
-                for (pair, _), result in zip(chunk, results):
+                for (pair, _), result in zip(chunk, results, strict=True):
                     out[pair] += [v["id"] for v in (result or {}).get("vulns") or []]
                     if (result or {}).get("next_page_token"):
                         again.append((pair, result["next_page_token"]))

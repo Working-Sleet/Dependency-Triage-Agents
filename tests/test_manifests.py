@@ -1,6 +1,6 @@
-from triage_agent import manifests
-
 from conftest import NODE_REPO, PY_REPO, SAMPLE
+
+from triage_agent import manifests
 
 
 def by_name(root):

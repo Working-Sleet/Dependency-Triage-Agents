@@ -1,10 +1,10 @@
 import json
 import shutil
 
+from conftest import FIXTURES
+
 from triage_agent import lockfiles, manifests, rank, reachability, report
 from triage_agent.models import Advisory, Finding
-
-from conftest import FIXTURES
 
 
 def by_key(deps):

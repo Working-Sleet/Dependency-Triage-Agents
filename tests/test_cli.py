@@ -1,12 +1,11 @@
 import json
 
 import pytest
+from conftest import CRIT, HIGH, MED, NODE_REPO, PY_REPO, FakeClaude, FakeOSV
 
 from triage_agent import cli, cvss, notes, sources
 from triage_agent.cache import Cache
 from triage_agent.manifests import scan
-
-from conftest import CRIT, HIGH, MED, NODE_REPO, PY_REPO, FakeClaude, FakeOSV
 
 
 def test_cvss_base_scores():

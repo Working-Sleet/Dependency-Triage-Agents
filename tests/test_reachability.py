@@ -1,7 +1,7 @@
+from conftest import NODE_REPO, PY_REPO, SAMPLE
+
 from triage_agent.models import Dependency
 from triage_agent.reachability import advisory_function_names, find_usage
-
-from conftest import NODE_REPO, PY_REPO, SAMPLE
 
 
 def py(name):

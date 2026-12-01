@@ -65,7 +65,7 @@ are copied from those runs' output.
   imported by the code.
 - **Stricter count:** 1 of the 43 imports is test code only (vcrpy in DefectDojo). Counting only
   app code gives 42, a 47.5% reduction.
-- **Tests:** 61 pytest tests, and all 61 pass (`python -m pytest -q`, 2026-11-28).
+- **Tests:** 61 pytest tests, and all 61 pass (`python -m pytest -q`, 2026-11-28). 74 since lockfile support.
 - **Batched OSV check:** on pygoat, `scripts/compare_osv.py` returned the same 729 vuln IDs
   batched (1.5s) and one at a time (37.1s): `MATCH`.
 
@@ -77,8 +77,10 @@ are copied from those runs' output.
   upper bound on what really matters.
 - **"Calls it?" is noisy on big frameworks.** Django matches `HttpResponse()` and
   `forms.CharField(...)`, because its 21 to 96 advisories name many functions.
-- **Possible false negatives (under-counting).** Ranges are checked at their lowest allowed
-  version (lockfiles aren't read), and npm transitive dependencies aren't checked at all.
+- **Possible false negatives (under-counting).** These runs checked ranges at their lowest allowed
+  version and didn't check npm transitive dependencies. Lockfile support has since fixed both
+  where a `package-lock.json` exists (see [Lockfile results](#lockfile-results-2026-11-29)).
+  `yarn.lock` still isn't read.
   DefectDojo's browser libraries (moment, jszip, bootstrap, datatables.net) are "unknown" because
   HTML templates aren't scanned, though they are used.
 - **"Unknown" covers real use.** Packages that Django loads by name (django-allauth,
@@ -178,12 +180,11 @@ Each one came from these runs. Each fix has a test.
 
 ## Known false positives and limits still there
 
-- **Ranges are checked at their lowest version.** NodeGoat's `^`/`~` ranges and pygoat's
-  `requests>=2.26.0` are checked at the floor (`~` in the table), the worst case the manifest
-  allows. NodeGoat ships a `package-lock.json`, which would give exact versions. Lockfile support
-  is the next step.
-- **No transitive npm vulnerabilities.** NodeGoat shows 7 vulnerable direct deps. Packages pulled
-  in by those (not listed in package.json) aren't checked at all until lockfiles are read.
+- **Ranges are checked at their lowest version when there's no lockfile.** pygoat's
+  `requests>=2.26.0` is checked at the floor ("range floor" in the table). *Since fixed for
+  `package-lock.json`, `poetry.lock` and pinned requirements; `yarn.lock` isn't read yet.*
+- **No transitive npm vulnerabilities.** *Since fixed: packages a `package-lock.json` installs are
+  checked and marked "via <direct dep>".*
 - **"Calls it?" is noisy for big frameworks.** Django has 21 to 96 advisories per version here,
   and together they name dozens of functions, so `HttpResponse()` or `forms.CharField(...)` counts as a call. It only breaks ties, so it doesn't
   move the score, but it shouldn't be read as proof on packages with that many advisories.
@@ -191,8 +192,8 @@ Each one came from these runs. Each fix has a test.
   "unknown", not "imported".
 - **"Required by" uses the parent's latest release**, not the pinned one, to list its
   dependencies. That's close enough for "is this pulled in at all", but not exact.
-- **One row per package version per manifest.** pygoat has 6 Werkzeug rows because 6 labs pin 6
-  versions. That's correct, but long. Grouping by package is an easy follow-up.
+- **One row per package version.** pygoat has 6 Werkzeug rows because 6 labs pin 6 versions.
+  Identical package+version rows across manifests are now merged into one row.
 
 ## Next run worth doing
 

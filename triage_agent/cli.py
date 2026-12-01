@@ -85,7 +85,8 @@ def main(argv: list[str] | None = None) -> int:
     other = list({(u["ecosystem"], u["package"], u["version"]): u for u in other}.values())
     unchecked = [{"package": d.name, "ecosystem": d.ecosystem, "spec": d.spec, "manifest": d.manifest}
                  for d in deps if not d.version]
-    meta = {"root": str(root), "manifests": len(found), "dependencies": len(deps),
+    # the folder name only, so a report someone shares doesn't leak their local paths
+    meta = {"root": root.name or str(root), "manifests": len(found), "dependencies": len(deps),
             "checked": len(deps) - len(unchecked), "unchecked": len(unchecked),
             "advisories_checked": bool(deps) and sources.advisory_error is None,
             "fix_notes_by": notes_by, "notes_error": notes_error}

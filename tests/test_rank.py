@@ -1,8 +1,8 @@
+from conftest import NODE_REPO
+
 from triage_agent import rank
 from triage_agent.models import Advisory, Dependency, Finding
 from triage_agent.reachability import find_usage
-
-from conftest import NODE_REPO
 
 
 def finding(name, usage_status, cvss=None, label="HIGH", dev=False, reason="", fixed=("9.9.9",), version="1.0.0",

@@ -2,18 +2,34 @@
 name = "dependency-triage-agent"
 version = "0.1.0"
 description = "Find a repo's vulnerable dependencies and rank them by whether its code actually uses them."
-requires-python = ">=3.10"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Ahmad Murad" }]
+requires-python = ">=3.11"
+keywords = ["security", "dependencies", "vulnerabilities", "osv", "sca"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Environment :: Console",
+    "Topic :: Security",
+]
+# anthropic is only imported when Claude fix notes are requested (not with --no-llm)
 dependencies = ["anthropic>=2.5", "httpx>=0.27", "packaging>=23"]
 
+[project.urls]
+Homepage = "https://github.com/Working-Sleet/Dependency-Triage-Agents"
+
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "ruff>=0.16"]
 
 [project.scripts]
 triage = "triage_agent.cli:main"
 dep-triage = "triage_agent.cli:main"
 
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.pytest.ini_options]
@@ -22,3 +38,12 @@ norecursedirs = ["fixtures"]
 
 [tool.setuptools]
 packages = ["triage_agent"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["tests/fixtures", "examples"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]  # long lines are fine here; the formatter isn't enforced
